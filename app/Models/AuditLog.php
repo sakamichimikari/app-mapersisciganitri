@@ -73,6 +73,7 @@ class AuditLog extends Model
             'device.revoked' => 'Perangkat dilupakan',
             'student.nik_viewed' => 'Melihat NIK/KK siswa',
             'guardian.portal_revoked' => 'Akses portal wali dicabut',
+            'student.imported' => 'Impor data siswa',
         ];
     }
 

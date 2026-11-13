@@ -21,5 +21,14 @@ Schedule::command('backup:clean')->daily()->at('01:00');
 Schedule::command('backup:run')->daily()->at('01:30');
 Schedule::command('backup:monitor')->daily()->at('03:00');
 
+// File impor Excel yang tertinggal (mis. browser ditutup sebelum "Batal") berisi data siswa:
+// hapus yang berumur > 1 hari (08 C14, §5).
+Schedule::call(function (): void {
+    $disk = Storage::disk('local');
+    collect($disk->files('imports'))
+        ->filter(fn (string $file) => $disk->lastModified($file) < now()->subDay()->getTimestamp())
+        ->each(fn (string $file) => $disk->delete($file));
+})->name('bersihkan-file-impor')->daily()->at('02:50');
+
 // Bersihkan token reset password yang kedaluwarsa.
 Schedule::command('auth:clear-resets')->daily()->at('02:40');
