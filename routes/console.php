@@ -2,6 +2,7 @@
 
 use App\Models\AuditLog;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Storage;
 
 /*
 | Jadwal tugas otomatis (docs 05 §5). Di produksi (shared hosting) dijalankan oleh SATU
