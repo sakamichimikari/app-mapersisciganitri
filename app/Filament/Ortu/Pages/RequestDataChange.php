@@ -64,7 +64,7 @@ class RequestDataChange extends Page
     #[Unexposed]
     public function student(): Student
     {
-        return Student::visibleTo($this->user())->where('ulid', $this->studentUlid)->firstOrFail();
+        return Student::visibleToGuardian($this->user())->where('ulid', $this->studentUlid)->firstOrFail();
     }
 
     /** Data wali milik user yang login untuk anak ini. */

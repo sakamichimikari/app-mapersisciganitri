@@ -53,7 +53,7 @@ class ChangeRequestTest extends TestCase
         $this->admin = User::factory()->create();
         $this->admin->assignRole(Roles::SUPER_ADMIN);
         $this->admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
-        $this->child = Student::visibleTo($this->parent)->first();
+        $this->child = Student::visibleToGuardian($this->parent)->first();
     }
 
     private function submitAsParent(array $student = [], array $guardian = []): void

@@ -52,7 +52,7 @@ class ChildDetail extends Page
         /** @var User $user */
         $user = Filament::auth()->user();
 
-        return Student::visibleTo($user)->where('ulid', $this->studentUlid)->firstOrFail();
+        return Student::visibleToGuardian($user)->where('ulid', $this->studentUlid)->firstOrFail();
     }
 
     /** @return Collection<int, Attendance> */

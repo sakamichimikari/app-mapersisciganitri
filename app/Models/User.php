@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasEmailAuthentication
@@ -94,7 +96,40 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             if ($user->wasChanged('password')) {
                 app(TrustedDevices::class)->revokeAll($user);
             }
+
+            // Akun dinonaktifkan (SEC-44): putuskan semua cara masuk yang masih hidup. Sesi lama juga
+            // ditolak oleh canAccessPanel() di tiap request, tetapi baris sesi dan perangkat tepercaya
+            // dibersihkan supaya tidak ada yang tersisa bila akun diaktifkan lagi.
+            if ($user->wasChanged('status') && ! $user->isActive()) {
+                app(TrustedDevices::class)->revokeAll($user);
+
+                if (config('session.driver') === 'database') {
+                    DB::table(config('session.table', 'sessions'))->where('user_id', $user->getKey())->delete();
+                }
+
+                $user->forceFill(['remember_token' => Str::random(60)])->saveQuietly();
+            }
         });
+    }
+
+    /** Status akun yang dipakai kode (kolom `users.status`). `status` sengaja tidak mass-assignable. */
+    public const STATUS_ACTIVE = 'active';
+
+    public const STATUS_SUSPENDED = 'suspended';
+
+    public function isActive(): bool
+    {
+        return ($this->status ?? self::STATUS_ACTIVE) === self::STATUS_ACTIVE;
+    }
+
+    public function suspend(): void
+    {
+        $this->forceFill(['status' => self::STATUS_SUSPENDED])->save();
+    }
+
+    public function activate(): void
+    {
+        $this->forceFill(['status' => self::STATUS_ACTIVE])->save();
     }
 
     public function hasEmailAuthentication(): bool
@@ -109,6 +144,11 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      */
     public function canAccessPanel(Panel $panel): bool
     {
+        // Akun nonaktif ditolak di semua panel, juga untuk sesi yang masih hidup (SEC-44).
+        if (! $this->isActive()) {
+            return false;
+        }
+
         return match ($panel->getId()) {
             'admin' => $this->hasAnyRole(Roles::STAFF),
             'ortu' => $this->hasRole(Roles::ORTU),

@@ -61,11 +61,11 @@ class AcademicTest extends TestCase
 
     public function test_each_role_sees_only_its_own_students(): void
     {
-        $this->assertSame(8, Student::visibleTo($this->homeroom)->count());
-        $this->assertSame(24, Student::visibleTo($this->pjokTeacher)->count());
-        $this->assertSame(1, Student::visibleTo($this->parent)->count());
-        $this->assertSame(48, Student::visibleTo($this->headmaster)->count());
-        $this->assertSame(48, Student::visibleTo($this->superAdmin)->count());
+        $this->assertSame(8, Student::visibleToStaff($this->homeroom)->count());
+        $this->assertSame(24, Student::visibleToStaff($this->pjokTeacher)->count());
+        $this->assertSame(1, Student::visibleToGuardian($this->parent)->count());
+        $this->assertSame(48, Student::visibleToStaff($this->headmaster)->count());
+        $this->assertSame(48, Student::visibleToStaff($this->superAdmin)->count());
     }
 
     public function test_teacher_gets_404_for_a_student_outside_their_class(): void
@@ -175,7 +175,7 @@ class AcademicTest extends TestCase
 
     public function test_parent_cannot_open_the_admin_student_pages(): void
     {
-        $child = Student::visibleTo($this->parent)->first();
+        $child = Student::visibleToGuardian($this->parent)->first();
 
         $this->actingAs($this->parent)->get("/admin/siswa/{$child->ulid}")->assertForbidden();
     }

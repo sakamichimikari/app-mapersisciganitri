@@ -144,6 +144,6 @@ class PromotionTest extends TestCase
 
         $this->assertNotNull(DB::table('guardian_student')->where('student_id', $child->id)->value('revoked_at'));
         $this->assertFalse($parent->fresh()->hasRole(Roles::ORTU));
-        $this->assertSame(0, Student::visibleTo($parent->fresh())->count());
+        $this->assertSame(0, Student::visibleToGuardian($parent->fresh())->count());
     }
 }

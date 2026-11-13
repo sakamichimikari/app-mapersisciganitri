@@ -25,7 +25,7 @@ class Dashboard extends BaseDashboard
         /** @var User $user */
         $user = Filament::auth()->user();
 
-        return Student::visibleTo($user)->orderBy('name')->get()->map(function (Student $student) {
+        return Student::visibleToGuardian($user)->orderBy('name')->get()->map(function (Student $student) {
             $classroom = $student->currentClassroom();
             $month = Attendance::where('student_id', $student->id)
                 ->whereBetween('date', [today()->startOfMonth()->toDateString(), today()->toDateString()])

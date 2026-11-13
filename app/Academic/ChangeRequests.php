@@ -51,17 +51,43 @@ class ChangeRequests
 
     public function verify(ChangeRequest $request, User $teacher): void
     {
-        abort_unless($request->status === 'menunggu' && $this->canVerify($teacher, $request), 403);
+        DB::transaction(function () use ($request, $teacher): void {
+            // Kunci baris lalu periksa ulang status (SEC-43): dua permintaan bersamaan tidak boleh
+            // sama-sama lolos dari status lama.
+            $request->setRawAttributes(ChangeRequest::lockForUpdate()->findOrFail($request->getKey())->getAttributes(), true);
 
-        $request->update(['status' => 'diverifikasi', 'verified_by' => $teacher->id, 'verified_at' => now()]);
+            abort_unless($request->status === 'menunggu' && $this->canVerify($teacher, $request), 403);
+
+            $request->update(['status' => 'diverifikasi', 'verified_by' => $teacher->id, 'verified_at' => now()]);
+        });
     }
 
     /** Terapkan perubahan ke data siswa/wali. */
     public function approve(ChangeRequest $request, User $operator): void
     {
-        abort_unless($request->status === 'diverifikasi' && $operator->can('Approve:ChangeRequest'), 403);
-
         DB::transaction(function () use ($request, $operator): void {
+            $request->setRawAttributes(ChangeRequest::lockForUpdate()->findOrFail($request->getKey())->getAttributes(), true);
+
+            abort_unless($request->status === 'diverifikasi' && $operator->can('Approve:ChangeRequest'), 403);
+
+            // Pemohon, verifikator, dan penyetuju harus orang berbeda (SEC-42).
+            abort_if(
+                $request->requested_by === $operator->getKey() || $request->verified_by === $operator->getKey(),
+                403,
+                'Pengajuan harus disetujui oleh orang yang berbeda dari pemohon dan verifikator.',
+            );
+
+            // Wali yang aksesnya sudah dicabut tidak boleh lagi mengubah data anak (SEC-43).
+            abort_unless(
+                $request->student->guardians()
+                    ->where('guardians.id', $request->guardian_id)
+                    ->wherePivot('can_access_portal', true)
+                    ->wherePivotNull('revoked_at')
+                    ->exists(),
+                403,
+                'Akses portal wali ini sudah dicabut.',
+            );
+
             $student = $request->student;
             $guardian = $request->guardian;
 
@@ -84,18 +110,27 @@ class ChangeRequests
 
     public function reject(ChangeRequest $request, User $user, string $reason): void
     {
-        $allowed = ($request->status === 'menunggu' && $this->canVerify($user, $request))
-            || ($request->status === 'diverifikasi' && $user->can('Approve:ChangeRequest'));
+        DB::transaction(function () use ($request, $user, $reason): void {
+            $request->setRawAttributes(ChangeRequest::lockForUpdate()->findOrFail($request->getKey())->getAttributes(), true);
 
-        abort_unless($allowed, 403);
+            $allowed = ($request->status === 'menunggu' && $this->canVerify($user, $request))
+                || ($request->status === 'diverifikasi' && $user->can('Approve:ChangeRequest'));
 
-        $request->update(['status' => 'ditolak', 'reviewed_by' => $user->id, 'reviewed_at' => now(), 'reason' => $reason]);
+            abort_unless($allowed, 403);
+
+            $request->update(['status' => 'ditolak', 'reviewed_by' => $user->id, 'reviewed_at' => now(), 'reason' => $reason]);
+        });
     }
 
-    /** Verifikasi hanya oleh wali kelas dari kelas si anak (bukan guru yang sekadar mengajar di kelas itu). */
+    /**
+     * Verifikasi hanya oleh wali kelas dari kelas si anak (bukan guru yang sekadar mengajar di kelas
+     * itu, dan bukan sekadar pemegang `ViewAll:Student`), dan tidak boleh oleh pemohonnya sendiri
+     * (SEC-42: wali kelas yang anaknya ada di kelasnya tidak boleh memverifikasi pengajuannya sendiri).
+     */
     public function canVerify(User $user, ChangeRequest $request): bool
     {
         return $user->can('Verify:ChangeRequest')
-            && ($user->can('ViewAll:Student') || $request->student?->currentClassroom()?->homeroom_teacher_id === $user->getKey());
+            && $request->requested_by !== $user->getKey()
+            && $request->student?->currentClassroom()?->homeroom_teacher_id === $user->getKey();
     }
 }

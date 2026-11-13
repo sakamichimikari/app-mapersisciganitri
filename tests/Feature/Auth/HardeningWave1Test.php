@@ -232,7 +232,7 @@ class HardeningWave1Test extends TestCase
         User::factory()->create(['email' => 'ortu@sdn110.test'])->assignRole(Roles::ORTU);
         $this->seed(DemoAcademicSeeder::class);
         $parent = User::where('email', 'ortu@sdn110.test')->first();
-        $child = Student::visibleTo($parent)->first();
+        $child = Student::visibleToGuardian($parent)->first();
 
         Filament::setCurrentPanel('ortu');
 

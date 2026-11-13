@@ -182,7 +182,7 @@ class ParentPortalTest extends TestCase
     public function test_parent_sees_only_own_child_and_only_released_scores(): void
     {
         Filament::setCurrentPanel('ortu');
-        $child = Student::visibleTo($this->parent)->first();
+        $child = Student::visibleToGuardian($this->parent)->first();
         $otherChild = Classroom::where('name', '1A')->first()->students->first();
         $classroom = $child->currentClassroom();
         $semester = Semester::current();
@@ -205,7 +205,7 @@ class ParentPortalTest extends TestCase
 
     public function test_revoked_guardian_loses_access_to_child(): void
     {
-        $child = Student::visibleTo($this->parent)->first();
+        $child = Student::visibleToGuardian($this->parent)->first();
         $guardian = Guardian::where('user_id', $this->parent->id)->first();
         $child->guardians()->updateExistingPivot($guardian->id, ['can_access_portal' => false, 'revoked_at' => now()]);
 

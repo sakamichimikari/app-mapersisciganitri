@@ -72,7 +72,7 @@ class Dashboard extends BaseDashboard
         }
 
         if (StudentResource::canViewAny()) {
-            $tiles[] = ['label' => 'Siswa', 'value' => (string) Student::visibleTo($user)->where('status', 'aktif')->count(), 'hint' => 'Siswa aktif yang bisa Anda lihat', 'url' => StudentResource::getUrl(), 'icon' => 'heroicon-o-users', 'tone' => 'gray'];
+            $tiles[] = ['label' => 'Siswa', 'value' => (string) Student::visibleToStaff($user)->where('status', 'aktif')->count(), 'hint' => 'Siswa aktif yang bisa Anda lihat', 'url' => StudentResource::getUrl(), 'icon' => 'heroicon-o-users', 'tone' => 'gray'];
         }
 
         if (ContactMessageResource::canViewAny()) {

@@ -99,25 +99,35 @@ class Student extends Model
     }
 
     /**
-     * Siswa yang boleh dilihat user (docs 05 §4). Staf dengan izin "ViewAll:Student" melihat
-     * semua; wali kelas / guru mapel hanya siswa di kelas tahun aktif yang diwalikan / diajar;
-     * orang tua hanya anaknya yang aksesnya belum dicabut.
+     * Siswa yang boleh dilihat STAF di panel admin (docs 05 §4, SEC-18). Pemegang "ViewAll:Student"
+     * melihat semua; wali kelas / guru mapel hanya siswa di kelas tahun aktif yang diwalikan / diajar.
+     * Anak sendiri TIDAK ikut: staf yang juga orang tua melihat anaknya lewat panel /ortu saja
+     * (di sana hanya profil, absensi, dan nilai yang sudah dirilis).
      *
      * @param  Builder<Student>  $query
      */
-    public function scopeVisibleTo(Builder $query, User $user): void
+    public function scopeVisibleToStaff(Builder $query, User $user): void
     {
         if ($user->can('ViewAll:Student')) {
             return;
         }
 
-        $query->where(function (Builder $q) use ($user): void {
-            $q->whereHas('classrooms', fn (Builder $c) => $c->inActiveYear()->visibleTo($user))
-                ->orWhereHas('guardians', fn (Builder $g) => $g
-                    ->where('guardians.user_id', $user->getKey())
-                    ->where('guardian_student.can_access_portal', true)
-                    ->whereNull('guardian_student.revoked_at'));
-        });
+        $query->whereHas('classrooms', fn (Builder $c) => $c->inActiveYear()->visibleTo($user));
+    }
+
+    /**
+     * Siswa yang boleh dilihat user sebagai ORANG TUA di panel /ortu: hanya anak yang aksesnya
+     * belum dicabut. Sengaja tanpa jalan pintas "ViewAll": Super Admin pun hanya melihat anaknya
+     * sendiri di portal orang tua.
+     *
+     * @param  Builder<Student>  $query
+     */
+    public function scopeVisibleToGuardian(Builder $query, User $user): void
+    {
+        $query->whereHas('guardians', fn (Builder $g) => $g
+            ->where('guardians.user_id', $user->getKey())
+            ->where('guardian_student.can_access_portal', true)
+            ->whereNull('guardian_student.revoked_at'));
     }
 
     public function maskedNik(): ?string

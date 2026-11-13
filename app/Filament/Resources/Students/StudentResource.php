@@ -55,7 +55,7 @@ class StudentResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->visibleTo(Filament::auth()->user());
+        return parent::getEloquentQuery()->visibleToStaff(Filament::auth()->user());
     }
 
     /** Field NIK/KK: tidak pernah diisi nilai lama; kosong = tidak diubah. */

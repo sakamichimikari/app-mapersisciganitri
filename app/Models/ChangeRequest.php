@@ -75,7 +75,7 @@ class ChangeRequest extends Model
     /** Pengajuan untuk siswa yang boleh dilihat user (wali kelas → kelasnya). @param  Builder<ChangeRequest>  $query */
     public function scopeVisibleTo(Builder $query, User $user): void
     {
-        $query->whereHas('student', fn (Builder $q) => $q->visibleTo($user));
+        $query->whereHas('student', fn (Builder $q) => $q->visibleToStaff($user));
     }
 
     public function isOpen(): bool
