@@ -39,6 +39,10 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
 - Tema panel bersama `resources/css/filament/sekolah/theme.css` (dasar untuk warna/font sekolah nanti).
 - `tests/Feature/Auth/TrustedDevicesTest.php`, total 44 test.
 
+- **Sudo mode (6d)**: halaman **Konfirmasi identitas** (password + kode dari aplikasi authenticator, atau kode email), berlaku 10 menit, maks 5 percobaan per 10 menit, kembali ke halaman asal (hanya di panel yang sama). Berlaku juga untuk Super Admin. Dipasang pada membuat/mengubah role (halaman) dan menghapus role (tombol). Trait `RequiresSudoMode` + `SudoMode::guard()` siap dipakai di fitur berikutnya.
+- Resource Role dari Shield dipublikasikan ke `app/Filament/Resources/Roles`.
+- `tests/Feature/Auth/SudoModeTest.php`, total 52 test.
+
 ### Diubah
 - Locale aplikasi `id` (Faker `id_ID`) dan `APP_NAME="SDN 110 Pasirkaliki Komarabudi"` di `.env.example`.
 
@@ -52,4 +56,4 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
 
 ### Belum dikerjakan (Fase 1)
 - Permission per resource (dibuat dengan `shield:generate` saat resource pertama ada) dan pembagian izin per role.
-- Sudo mode (6d), notifikasi email saat login dari perangkat baru, audit log, backup.
+- Notifikasi email saat login dari perangkat baru, audit log, backup.

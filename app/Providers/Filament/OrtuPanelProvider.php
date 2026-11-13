@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Auth\Mfa\SchoolEmailAuthentication;
+use App\Filament\Account\ConfirmIdentity;
 use App\Filament\Account\DevicesAndSessions;
 use App\Filament\Auth\Login;
 use App\Notifications\Auth\EmailOtpCode;
@@ -49,6 +50,7 @@ class OrtuPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
                 DevicesAndSessions::class,
+                ConfirmIdentity::class,
             ])
             ->userMenuItems([
                 Action::make('devicesAndSessions')

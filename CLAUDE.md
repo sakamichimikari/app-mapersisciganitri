@@ -29,7 +29,11 @@ Laravel 12 monolith + Filament v4. Frontend and backend are one app; there is no
   - Tests: `tests/Feature/Auth/*` (built-in behaviour we rely on is locked in `MultiFactorAuthenticationTest`).
   - Trusted devices ("Ingat perangkat ini"): `App\Auth\TrustedDevices` + `TrustedDeviceAwareChallenge` (used only by our Login). Staff 7 days, parents 30, Super Admin never; duration is re-evaluated from the user's *current* role. Random token in an HttpOnly cookie, only its SHA-256 in `trusted_devices`. Password change revokes all devices (`User::booted`).
   - Page `App\Filament\Account\DevicesAndSessions` ("Perangkat & sesi", user menu, both panels): lists sessions (from the `sessions` table; session IDs are never sent to the browser, only their hash) and remembered devices, with revoke actions.
-  - Still to build: sudo mode.
+  - **Sudo mode** (`App\Auth\SudoMode`, 10 min, stored in session per user): sensitive actions require re-entering password + MFA code on page `App\Filament\Account\ConfirmIdentity` (`/{panel}/konfirmasi-identitas?back=…`; back URL restricted to the same panel). Applies to Super Admin too, so it is deliberately NOT a Policy (Gate::before bypasses policies). How to use:
+    - whole page sensitive → `use App\Filament\Concerns\RequiresSudoMode;` + call `$this->ensureSudoMode()` in `beforeSave()`/`beforeCreate()` (see `app/Filament/Resources/Roles/Pages/EditRole.php`);
+    - single action → wrap it: `SudoMode::guard(DeleteAction::make())`.
+    - Must be used for: role/permission changes, deleting students, exporting student data, revealing full NIK (docs `06` §3).
+- **Shield's Role resource is published** into `app/Filament/Resources/Roles` (so sudo mode can be added). Re-publishing with `--force` would drop those changes.
 - **Panel theme**: both panels share `resources/css/filament/sekolah/theme.css` (Tailwind v4, compiled by Vite). Custom Blade views under `resources/views/filament/**` and classes in `app/Filament/**` are scanned. Run `npm run build` after changing them.
 - Planned: business logic in `app/Actions`.
 

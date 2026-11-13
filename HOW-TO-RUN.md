@@ -41,6 +41,8 @@ Password semua akun demo: `password`.
 
 **Ingat perangkat.** Di layar kode, centang "Ingat perangkat ini" supaya login berikutnya di browser yang sama tidak meminta kode (guru 7 hari, ortu 30 hari, Super Admin tidak bisa). Daftar dan pencabutannya ada di menu akun (ikon profil, kanan atas) → **Perangkat & sesi**.
 
+**Konfirmasi identitas.** Untuk perubahan penting (sekarang: membuat, mengubah, atau menghapus Role), Anda diminta memasukkan password dan kode lagi. Setelah itu bebas selama 10 menit.
+
 **Super Admin wajib aplikasi authenticator.** Saat pertama masuk dengan `super.admin@sdn110.test` (pakai OTP email), Anda diarahkan ke halaman **Profil** dan belum bisa membuka halaman lain sebelum memasang Google Authenticator/Authy dan menyimpan kode pemulihannya. Setelah itu Super Admin masuk dengan kode dari aplikasi, bukan email.
 
 User tanpa role tidak bisa masuk panel mana pun. `php artisan make:filament-user` membuat user **tanpa role**, jadi setelahnya beri role, misalnya: `php artisan shield:super-admin --user=<id>`.

@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Auth\Mfa\SchoolEmailAuthentication;
+use App\Filament\Account\ConfirmIdentity;
 use App\Filament\Account\DevicesAndSessions;
 use App\Filament\Auth\Login;
 use App\Http\Middleware\EnsureSuperAdminHasAppAuthentication;
@@ -56,6 +57,7 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
                 DevicesAndSessions::class,
+                ConfirmIdentity::class,
             ])
             ->userMenuItems([
                 Action::make('devicesAndSessions')
