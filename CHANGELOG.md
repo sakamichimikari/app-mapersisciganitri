@@ -1,0 +1,23 @@
+# Changelog
+
+Semua perubahan penting pada aplikasi dicatat di sini.
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
+
+Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanjut di device lain) ada di `11-PROGRESS.md` repo [docs-sdn110pasirkaliki](https://github.com/mughny18/docs-sdn110pasirkaliki).
+
+**Cara mengisi:** tambahkan poin di `[Unreleased]` pada setiap PR/commit yang mengubah perilaku, dikelompokkan sebagai Ditambahkan / Diubah / Diperbaiki / Dihapus / Keamanan. Saat rilis/deploy, ganti `[Unreleased]` menjadi nomor versi + tanggal, lalu buat `[Unreleased]` baru yang kosong.
+
+## [Unreleased]
+
+### Ditambahkan
+- Kerangka **Laravel 12.72** + **Filament v4.16** (14 Nov 2026).
+- Panel Filament `admin` (`/admin`) dan `ortu` (`/ortu`), keduanya dengan halaman login.
+- `README.md`: setup lokal, perintah umum, aturan data.
+- `CHANGELOG.md` (file ini).
+
+### Keamanan
+- `.gitignore` memblokir file yang berpotensi berisi data pribadi: `*.sql`, `*.sql.gz`, `*.zip`, `*.xlsx`, `*.xls`, `*.csv`, `/backups`, `.env.*` (kecuali `.env.example`).
+
+### Belum dikerjakan (Fase 1)
+- `canAccessPanel()` belum diimplementasikan. Di produksi Filament menolak semua user sampai ini dibuat.
+- MFA, RBAC (Shield), audit log, backup.

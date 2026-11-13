@@ -35,5 +35,5 @@ Membuat user admin lokal: `php artisan make:filament-user`
 ## Aturan data (wajib)
 Repo ini **tidak boleh** berisi: `.env`, ekspor Dapodik, formulir email ortu, dump database, backup, atau file Excel/CSV berisi data siswa. `.gitignore` sudah memblokir `*.sql`, `*.zip`, `*.xlsx`, `*.xls`, `*.csv`. Untuk fixture test, pakai data sintetis dan tambahkan pengecualian secara eksplisit.
 
-## Status
-Kerangka awal (14 Nov 2026): Laravel + Filament + dua panel. Fase 1 (auth/MFA, RBAC, audit log, backup) belum dimulai; lihat `07-ROADMAP.md` di repo docs.
+## Status & progres
+Lihat `CHANGELOG.md` dan `11-PROGRESS.md` di repo docs. Kerangka awal (14 Nov 2026): Laravel + Filament + dua panel. Fase 1 (auth/MFA, RBAC, audit log, backup) belum dimulai; lihat `07-ROADMAP.md` di repo docs.
