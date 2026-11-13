@@ -2,11 +2,16 @@
 
 namespace App\Filament\Pages;
 
+use App\Academic\Recaps;
+use App\Audit\AuditLogger;
+use App\Auth\SudoMode;
 use App\Models\Attendance;
 use App\Models\Classroom;
 use App\Models\User;
+use App\Support\SpreadsheetExport;
 use BackedEnum;
 use Carbon\Carbon;
+use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -14,7 +19,7 @@ use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 use UnitEnum;
 
-/** Rekap absensi bulanan per kelas: jumlah H/S/I/A dan persentase kehadiran per siswa. */
+/** Rekap absensi bulanan per kelas: jumlah H/S/I/A dan persentase kehadiran per siswa + unduh Excel. */
 class AttendanceRecap extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
@@ -54,41 +59,66 @@ class AttendanceRecap extends Page
         return Classroom::inActiveYear()->visibleTo($this->user())->orderBy('grade')->orderBy('name')->pluck('name', 'id');
     }
 
-    /** @return Collection<int, array{name: string, counts: array<string, int>, total: int, rate: ?float}> */
+    /** Kelas terpilih, hanya bila memang boleh diakses user. */
+    public function classroom(): ?Classroom
+    {
+        return $this->classroomId && $this->classroomOptions()->has($this->classroomId)
+            ? Classroom::find($this->classroomId)
+            : null;
+    }
+
+    /** @return Collection<int, array{name: string, nisn: ?string, counts: array<string, int>, total: int, rate: ?float}> */
     public function rows(): Collection
     {
-        if (! $this->classroomId || ! $this->classroomOptions()->has($this->classroomId)) {
-            return collect();
-        }
+        $classroom = $this->classroom();
 
-        $start = Carbon::parse($this->normalizedMonth().'-01')->startOfMonth();
-        $classroom = Classroom::find($this->classroomId);
-        $records = Attendance::where('classroom_id', $classroom->id)
-            ->whereBetween('date', [$start, $start->copy()->endOfMonth()])
-            ->get(['student_id', 'status'])
-            ->groupBy('student_id');
-
-        return $classroom->students()->get(['students.id', 'students.name'])->map(function ($student) use ($records) {
-            $mine = $records->get($student->id, collect());
-            $counts = collect(Attendance::STATUSES)->map(fn ($label, $code) => $mine->where('status', $code)->count())->all();
-            $total = array_sum($counts);
-
-            return [
-                'name' => $student->name,
-                'counts' => $counts,
-                'total' => $total,
-                'rate' => $total > 0 ? round($counts['H'] / $total * 100, 1) : null,
-            ];
-        });
+        return $classroom ? app(Recaps::class)->attendance($classroom, $this->normalizedMonth())['rows'] : collect();
     }
 
     public function schoolDays(): int
     {
-        $start = Carbon::parse($this->normalizedMonth().'-01');
+        $classroom = $this->classroom();
 
-        return Attendance::where('classroom_id', $this->classroomId)
-            ->whereBetween('date', [$start->copy()->startOfMonth(), $start->copy()->endOfMonth()])
-            ->distinct()->count('date');
+        return $classroom ? app(Recaps::class)->attendance($classroom, $this->normalizedMonth())['days'] : 0;
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            // Daftar nama siswa keluar dari sistem → konfirmasi identitas + audit (docs 06 §3).
+            SudoMode::guard(
+                Action::make('export')
+                    ->label('Unduh Excel')
+                    ->icon(Heroicon::OutlinedArrowDownTray)
+                    ->color('gray')
+                    ->disabled(fn () => $this->classroom() === null)
+                    ->action(fn () => $this->export()),
+            ),
+        ];
+    }
+
+    protected function export(): mixed
+    {
+        $classroom = $this->classroom();
+        abort_if($classroom === null, 404);
+
+        $month = $this->normalizedMonth();
+        $recap = app(Recaps::class)->attendance($classroom, $month);
+        $label = Carbon::parse($month.'-01')->translatedFormat('F Y');
+
+        app(AuditLogger::class)->record('attendance.exported', $classroom, ['bulan' => $month]);
+
+        $rows = [
+            ["Rekap absensi Kelas {$classroom->name}, {$label}"],
+            ["Absensi tercatat pada {$recap['days']} hari sekolah."],
+            [],
+            ['No.', 'Nama', 'NISN', ...array_values(Attendance::STATUSES), 'Jumlah', 'Kehadiran (%)'],
+        ];
+        foreach ($recap['rows'] as $i => $row) {
+            $rows[] = [$i + 1, $row['name'], $row['nisn'], ...array_values($row['counts']), $row['total'], $row['rate']];
+        }
+
+        return SpreadsheetExport::download("rekap-absensi-{$classroom->name}-{$month}.xlsx", $rows);
     }
 
     private function normalizedMonth(): string

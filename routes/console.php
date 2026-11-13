@@ -1,6 +1,7 @@
 <?php
 
 use App\Academic\GuardianInvitations;
+use App\Academic\Promotion;
 use App\Models\AuditLog;
 use App\Models\ChangeRequest;
 use Illuminate\Support\Facades\Schedule;
@@ -50,3 +51,8 @@ Schedule::call(function (): void {
 
 // Bersihkan token reset password yang kedaluwarsa.
 Schedule::command('auth:clear-resets')->daily()->at('02:40');
+
+// Akses portal ortu berakhir 1 tahun setelah anak lulus/pindah; akun ortu tanpa anak aktif
+// kehilangan role ortu (05 §5, 08 C11).
+Schedule::call(fn () => app(Promotion::class)->revokeAlumniAccess())
+    ->name('cabut-akses-ortu-alumni')->monthlyOn(1, '03:10');
