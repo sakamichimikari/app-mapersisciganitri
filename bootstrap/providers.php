@@ -1,7 +1,11 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\Filament\AdminPanelProvider;
+use App\Providers\Filament\OrtuPanelProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\Filament\AdminPanelProvider::class,
-    App\Providers\Filament\OrtuPanelProvider::class,
+    AppServiceProvider::class,
+    AdminPanelProvider::class,
+    OrtuPanelProvider::class,
 ];

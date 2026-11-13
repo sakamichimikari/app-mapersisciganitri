@@ -19,6 +19,12 @@ Route::controller(SiteController::class)->group(function (): void {
     Route::get('/agenda', 'events')->name('agenda.index');
     Route::get('/agenda/{event:slug}', 'event')->name('agenda.show');
     Route::get('/pengumuman', 'announcements')->name('pengumuman.index');
+    Route::get('/galeri', 'albums')->name('galeri.index');
+    Route::get('/galeri/{album:slug}', 'album')->name('galeri.show');
+    Route::get('/prestasi', 'achievements')->name('prestasi.index');
+    Route::get('/ekstrakurikuler', 'extracurriculars')->name('ekskul.index');
+    Route::get('/unduhan', 'documents')->name('unduhan.index');
+    Route::get('/unduhan/{document:slug}', 'download')->name('unduhan.download');
     Route::get('/spmb', 'spmb')->name('spmb');
     Route::get('/kontak', 'contact')->name('kontak');
     Route::get('/halaman/{page:slug}', 'page')->name('halaman.show');

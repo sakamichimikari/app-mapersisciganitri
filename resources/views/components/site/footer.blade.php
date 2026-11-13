@@ -52,6 +52,7 @@
             <ul class="mt-3 space-y-2 text-white/80">
                 <li><a href="{{ route('spmb') }}" class="hover:text-white">Informasi SPMB</a></li>
                 <li><a href="{{ route('pengumuman.index') }}" class="hover:text-white">Pengumuman</a></li>
+                <li><a href="{{ route('unduhan.index') }}" class="hover:text-white">Unduhan Dokumen</a></li>
                 <li><a href="{{ url('/ortu') }}" class="hover:text-white">Portal Orang Tua/Wali</a></li>
                 <li><a href="{{ url('/admin') }}" class="hover:text-white">Masuk Guru & Staf</a></li>
                 @if ($privacy = \App\Models\Page::published()->where('slug', 'kebijakan-privasi')->first())

@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Models;
+
+use App\Audit\Auditable;
+use App\Models\Concerns\DeletesPublicFiles;
+use App\Models\Concerns\HasSlug;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/** Prestasi siswa/sekolah. */
+class Achievement extends Model
+{
+    use Auditable, DeletesPublicFiles, HasSlug;
+
+    public const LEVELS = [
+        'sekolah' => 'Tingkat Sekolah',
+        'kecamatan' => 'Tingkat Kecamatan',
+        'kota' => 'Tingkat Kota',
+        'provinsi' => 'Tingkat Provinsi',
+        'nasional' => 'Tingkat Nasional',
+        'internasional' => 'Tingkat Internasional',
+    ];
+
+    protected $guarded = ['id'];
+
+    protected array $publicFiles = ['image'];
+
+    protected function casts(): array
+    {
+        return [
+            'achieved_on' => 'date',
+            'is_published' => 'boolean',
+        ];
+    }
+
+    /** @param  Builder<Achievement>  $query */
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('is_published', true);
+    }
+
+    public function levelLabel(): string
+    {
+        return self::LEVELS[$this->level] ?? ucfirst((string) $this->level);
+    }
+}

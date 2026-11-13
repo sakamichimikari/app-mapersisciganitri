@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\Achievement;
 use App\Models\Announcement;
 use App\Models\Category;
 use App\Models\Event;
+use App\Models\Extracurricular;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\SchoolProfile;
@@ -131,5 +133,22 @@ class DemoContentSeeder extends Seeder
             ],
             'contact_note' => 'Bila kesulitan, datang ke ruang TU pada jam layanan.',
         ]);
+
+        // Fase 5c: prestasi & ekstrakurikuler contoh (galeri/unduhan butuh file, diisi manual lewat panel).
+        foreach ([
+            ['(Contoh) Juara 2 Lomba Pidato Bahasa Sunda', 'kecamatan', 'Siswa Kelas 5', 40],
+            ['(Contoh) Juara 1 Lomba Baris-berbaris', 'kota', 'Tim Pramuka Siaga', 90],
+            ['(Contoh) Sekolah Adiwiyata Tingkat Kota', 'kota', null, 200],
+        ] as [$title, $level, $achiever, $daysAgo]) {
+            Achievement::firstOrCreate(['title' => $title], ['level' => $level, 'achiever' => $achiever, 'achieved_on' => now()->subDays($daysAgo)->toDateString()]);
+        }
+
+        foreach ([
+            ['Pramuka', 'Jumat, 14.00–15.30', '(Contoh) Bapak Pembina Pramuka'],
+            ['Seni Tari Sunda', 'Rabu, 13.30–15.00', '(Contoh) Ibu Pelatih Tari'],
+            ['Futsal', 'Sabtu, 08.00–09.30', '(Contoh) Bapak Pelatih Futsal'],
+        ] as $i => [$name, $schedule, $coach]) {
+            Extracurricular::firstOrCreate(['name' => $name], ['schedule' => $schedule, 'coach' => $coach, 'sort' => $i, 'description' => '<p>(Contoh) Keterangan kegiatan akan diperbarui oleh sekolah.</p>']);
+        }
     }
 }

@@ -37,7 +37,7 @@ final class Roles
     public static function defaultPermissions(): array
     {
         $crud = ['ViewAny', 'View', 'Create', 'Update', 'Delete', 'DeleteAny'];
-        $content = ['Category', 'Post', 'Event', 'Announcement', 'Slide', 'Page', 'Staff', 'SpmbInfo'];
+        $content = ['Category', 'Post', 'Event', 'Announcement', 'Slide', 'Page', 'Staff', 'SpmbInfo', 'Album', 'Achievement', 'Extracurricular', 'Document'];
 
         $grant = fn (array $actions, array $models): array => collect($models)
             ->flatMap(fn (string $model) => collect($actions)->map(fn (string $action) => "{$action}:{$model}"))

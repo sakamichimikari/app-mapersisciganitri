@@ -3,15 +3,21 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Achievement;
+use App\Models\Album;
 use App\Models\Announcement;
 use App\Models\Category;
+use App\Models\Document;
 use App\Models\Event;
+use App\Models\Extracurricular;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Slide;
 use App\Models\SpmbInfo;
 use App\Models\Staff;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Halaman website publik (docs 03 §1). Profil sekolah dibagikan ke semua view oleh SiteComposer. */
 class SiteController extends Controller
@@ -92,6 +98,57 @@ class SiteController extends Controller
     {
         return view('site.announcements', [
             'announcements' => Announcement::visible()->paginate(15),
+        ]);
+    }
+
+    public function albums(): View
+    {
+        return view('site.albums', [
+            'albums' => Album::published()->latest('taken_on')->latest()->paginate(12),
+        ]);
+    }
+
+    public function album(Album $album): View
+    {
+        abort_unless($album->is_published, 404);
+
+        return view('site.album', ['album' => $album]);
+    }
+
+    public function achievements(): View
+    {
+        return view('site.achievements', [
+            'achievements' => Achievement::published()
+                ->when(array_key_exists((string) request('tingkat'), Achievement::LEVELS), fn ($q) => $q->where('level', request('tingkat')))
+                ->latest('achieved_on')
+                ->paginate(12)
+                ->withQueryString(),
+        ]);
+    }
+
+    public function extracurriculars(): View
+    {
+        return view('site.extracurriculars', [
+            'activities' => Extracurricular::published()->get(),
+        ]);
+    }
+
+    public function documents(): View
+    {
+        return view('site.documents', [
+            'groups' => Document::published()->orderBy('title')->get()->groupBy('category'),
+        ]);
+    }
+
+    /** Unduh lewat aplikasi agar nama file rapi, selalu sebagai lampiran (bukan dibuka di tab), dan terhitung. */
+    public function download(Document $document): StreamedResponse
+    {
+        abort_unless($document->is_published && Storage::disk('public')->exists($document->file), 404);
+
+        Document::whereKey($document->id)->toBase()->increment('download_count'); // tanpa ubah updated_at
+
+        return Storage::disk('public')->download($document->file, $document->downloadName(), [
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

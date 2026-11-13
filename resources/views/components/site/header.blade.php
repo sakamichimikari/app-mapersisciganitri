@@ -5,6 +5,11 @@
         ['label' => 'Guru & Staf', 'route' => 'guru.index', 'active' => 'guru.*'],
         ['label' => 'Berita', 'route' => 'berita.index', 'active' => 'berita.*'],
         ['label' => 'Agenda', 'route' => 'agenda.index', 'active' => ['agenda.*', 'pengumuman.*']],
+        ['label' => 'Kesiswaan', 'active' => ['prestasi.*', 'ekskul.*', 'galeri.*'], 'children' => [
+            ['label' => 'Prestasi', 'route' => 'prestasi.index', 'active' => 'prestasi.*'],
+            ['label' => 'Ekstrakurikuler', 'route' => 'ekskul.index', 'active' => 'ekskul.*'],
+            ['label' => 'Galeri Kegiatan', 'route' => 'galeri.index', 'active' => 'galeri.*'],
+        ]],
         ['label' => 'SPMB', 'route' => 'spmb', 'active' => 'spmb'],
         ['label' => 'Kontak', 'route' => 'kontak', 'active' => 'kontak'],
     ];
@@ -24,17 +29,46 @@
             <ul class="flex items-center gap-1 text-[0.95rem]">
                 @foreach ($menu as $item)
                     @php $isActive = request()->routeIs(...(array) $item['active']); @endphp
-                    <li>
-                        <a href="{{ route($item['route']) }}"
-                           @class([
-                               'rounded-md px-3 py-2 transition-colors',
-                               'font-semibold text-merah' => $isActive,
-                               'text-tinta hover:bg-garis-muda/60' => ! $isActive,
-                           ])
-                           @if ($isActive) aria-current="page" @endif>
-                            {{ $item['label'] }}
-                        </a>
-                    </li>
+                    @if (isset($item['children']))
+                        <li class="relative" x-data="{ sub: false }" @click.outside="sub = false" @keydown.escape="sub = false">
+                            <button type="button" @click="sub = ! sub" :aria-expanded="sub.toString()"
+                                    @class([
+                                        'inline-flex items-center gap-1 rounded-md px-3 py-2 transition-colors',
+                                        'font-semibold text-merah' => $isActive,
+                                        'text-tinta hover:bg-garis-muda/60' => ! $isActive,
+                                    ])>
+                                {{ $item['label'] }}
+                                <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+                            </button>
+                            <ul x-show="sub" x-cloak x-transition.opacity.duration.100ms
+                                class="absolute left-0 top-full mt-1 w-56 rounded-md border border-garis-muda bg-white py-1 shadow-lg">
+                                @foreach ($item['children'] as $child)
+                                    @php $childActive = request()->routeIs(...(array) $child['active']); @endphp
+                                    <li>
+                                        <a href="{{ route($child['route']) }}"
+                                           @class([
+                                               'block px-4 py-2',
+                                               'font-semibold text-merah' => $childActive,
+                                               'text-tinta hover:bg-garis-muda/60' => ! $childActive,
+                                           ])
+                                           @if ($childActive) aria-current="page" @endif>{{ $child['label'] }}</a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </li>
+                    @else
+                        <li>
+                            <a href="{{ route($item['route']) }}"
+                               @class([
+                                   'rounded-md px-3 py-2 transition-colors',
+                                   'font-semibold text-merah' => $isActive,
+                                   'text-tinta hover:bg-garis-muda/60' => ! $isActive,
+                               ])
+                               @if ($isActive) aria-current="page" @endif>
+                                {{ $item['label'] }}
+                            </a>
+                        </li>
+                    @endif
                 @endforeach
             </ul>
         </nav>
@@ -50,21 +84,41 @@
         </button>
     </div>
 
-    <nav id="menu-hp" x-show="open" x-collapse x-cloak class="border-t border-garis-muda lg:hidden" aria-label="Menu utama">
+    <nav id="menu-hp" x-show="open" x-collapse x-cloak class="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-garis-muda lg:hidden" aria-label="Menu utama">
         <ul class="mx-auto max-w-6xl px-4 py-2 sm:px-6">
             @foreach ($menu as $item)
-                @php $isActive = request()->routeIs(...(array) $item['active']); @endphp
-                <li>
-                    <a href="{{ route($item['route']) }}"
-                       @class([
-                           'block rounded-md px-3 py-3 text-base',
-                           'bg-merah-muda font-semibold text-merah' => $isActive,
-                           'hover:bg-garis-muda/60' => ! $isActive,
-                       ])
-                       @if ($isActive) aria-current="page" @endif>
-                        {{ $item['label'] }}
-                    </a>
-                </li>
+                @if (isset($item['children']))
+                    <li>
+                        <p class="px-3 pb-1 pt-3 text-sm font-semibold text-tinta-pudar">{{ $item['label'] }}</p>
+                        <ul>
+                            @foreach ($item['children'] as $child)
+                                @php $childActive = request()->routeIs(...(array) $child['active']); @endphp
+                                <li>
+                                    <a href="{{ route($child['route']) }}"
+                                       @class([
+                                           'block rounded-md py-3 pe-3 ps-6 text-base',
+                                           'bg-merah-muda font-semibold text-merah' => $childActive,
+                                           'hover:bg-garis-muda/60' => ! $childActive,
+                                       ])
+                                       @if ($childActive) aria-current="page" @endif>{{ $child['label'] }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </li>
+                @else
+                    @php $isActive = request()->routeIs(...(array) $item['active']); @endphp
+                    <li>
+                        <a href="{{ route($item['route']) }}"
+                           @class([
+                               'block rounded-md px-3 py-3 text-base',
+                               'bg-merah-muda font-semibold text-merah' => $isActive,
+                               'hover:bg-garis-muda/60' => ! $isActive,
+                           ])
+                           @if ($isActive) aria-current="page" @endif>
+                            {{ $item['label'] }}
+                        </a>
+                    </li>
+                @endif
             @endforeach
         </ul>
     </nav>
