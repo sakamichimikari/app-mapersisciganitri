@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * Role bawaan (seed) sesuai docs 01 §2. Role bersifat dinamis: Super Admin bisa
+ * membuat role baru dari panel (Filament Shield), tapi nama di bawah dipakai kode.
+ */
+final class Roles
+{
+    public const SUPER_ADMIN = 'super_admin'; // harus sama dengan config('filament-shield.super_admin.name')
+
+    public const KEPALA_SEKOLAH = 'kepala_sekolah';
+
+    public const ADMIN_KONTEN = 'admin_konten';
+
+    public const WALI_KELAS = 'wali_kelas';
+
+    public const GURU_MAPEL = 'guru_mapel';
+
+    public const ORTU = 'ortu';
+
+    /** Role yang boleh masuk panel `admin`. */
+    public const STAFF = [
+        self::SUPER_ADMIN,
+        self::KEPALA_SEKOLAH,
+        self::ADMIN_KONTEN,
+        self::WALI_KELAS,
+        self::GURU_MAPEL,
+    ];
+
+    /** @return array<string, string> nama role => label tampilan */
+    public static function labels(): array
+    {
+        return [
+            self::SUPER_ADMIN => 'Super Admin',
+            self::KEPALA_SEKOLAH => 'Kepala Sekolah',
+            self::ADMIN_KONTEN => 'Admin Konten',
+            self::WALI_KELAS => 'Guru Wali Kelas',
+            self::GURU_MAPEL => 'Guru Mapel',
+            self::ORTU => 'Orang Tua / Wali',
+        ];
+    }
+}

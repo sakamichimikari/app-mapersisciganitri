@@ -22,10 +22,24 @@ composer run setup
 ```
 `composer run setup` menjalankan: `composer install` → salin `.env.example` ke `.env` → `key:generate` → `migrate` (otomatis membuat `database/database.sqlite`) → `npm install` → `npm run build`.
 
-Buat user admin lokal (interaktif: nama, email, password):
+Isi role bawaan + **akun demo** (hanya jalan di `APP_ENV=local`/`testing`):
 ```bash
-php artisan make:filament-user
+php artisan db:seed
 ```
+| Email | Role | Panel |
+|-------|------|-------|
+| `super.admin@sdn110.test` | Super Admin | `/admin` |
+| `kepala.sekolah@sdn110.test` | Kepala Sekolah | `/admin` |
+| `admin.konten@sdn110.test` | Admin Konten | `/admin` |
+| `wali.kelas@sdn110.test` | Guru Wali Kelas | `/admin` |
+| `guru.mapel@sdn110.test` | Guru Mapel | `/admin` |
+| `ortu@sdn110.test` | Orang Tua | `/ortu` |
+
+Password semua akun demo: `password`.
+
+**Login meminta kode OTP email.** Di lokal email tidak terkirim, jadi kodenya dibaca dari `storage/logs/laravel.log` (cari "code" di email terakhir). Kode berlaku 5 menit, dan kirim ulang dibatasi 2 kali per menit.
+
+User tanpa role tidak bisa masuk panel mana pun. `php artisan make:filament-user` membuat user **tanpa role**, jadi setelahnya beri role, misalnya: `php artisan shield:super-admin --user=<id>`.
 
 ## 3. Menjalankan
 **macOS/Linux:**
@@ -45,7 +59,7 @@ Log: lihat `storage/logs/laravel.log`.
 | URL | Isi |
 |-----|-----|
 | http://127.0.0.1:8000/ | Website publik (masih halaman bawaan Laravel) |
-| http://127.0.0.1:8000/admin | Panel admin & guru (login dengan user dari `make:filament-user`) |
+| http://127.0.0.1:8000/admin | Panel admin & guru (akun demo staf, lihat §2). Menu **Role** (`/admin/shield/roles`) hanya untuk Super Admin |
 | http://127.0.0.1:8000/ortu | Portal orang tua |
 
 Email (OTP, undangan) di lokal tidak dikirim: `MAIL_MAILER=log` menulisnya ke `storage/logs/laravel.log`. Bila ingin melihat email seperti di inbox, pakai Mailpit dan set `MAIL_MAILER=smtp`, `MAIL_HOST=127.0.0.1`, `MAIL_PORT=1025`.
@@ -62,6 +76,7 @@ php artisan test --filter=NamaTest  # satu test/kelas
 composer install
 npm install && npm run build
 php artisan migrate
+php artisan db:seed --class=RoleSeeder   # aman diulang; menambah role baru bila ada
 php artisan optimize:clear
 ```
 

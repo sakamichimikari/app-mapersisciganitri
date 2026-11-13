@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Notifications\Auth\EmailOtpCode;
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
@@ -37,7 +39,10 @@ class AdminPanelProvider extends PanelProvider
             // jadi tidak bisa dipakai untuk mewajibkan per role.
             ->multiFactorAuthentication([
                 AppAuthentication::make()->recoverable(),
-                EmailAuthentication::make()->codeExpiryMinutes(5),
+                EmailAuthentication::make()
+                    ->codeExpiryMinutes(5)
+                    // Dikirim langsung, bukan lewat queue (docs 05 §1).
+                    ->codeNotification(EmailOtpCode::class),
             ])
             ->colors([
                 'primary' => Color::Amber,
@@ -62,6 +67,9 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
+            ])
+            ->plugins([
+                FilamentShieldPlugin::make(),
             ])
             ->authMiddleware([
                 Authenticate::class,

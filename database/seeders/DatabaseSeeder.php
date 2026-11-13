@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Support\Roles;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -10,16 +11,23 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(RoleSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Akun demo HANYA untuk lokal/testing. Data sintetis, password "password".
+        // Jangan pernah dijalankan di produksi (docs 06 §7: semua akun default dihapus).
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
+        foreach (Roles::labels() as $role => $label) {
+            $user = User::firstOrCreate(
+                ['email' => str_replace('_', '.', $role).'@sdn110.test'],
+                ['name' => "Demo {$label}", 'password' => 'password'],
+            );
+
+            $user->syncRoles([$role]);
+        }
     }
 }

@@ -3,10 +3,11 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use App\Notifications\Auth\EmailOtpCode;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\MultiFactor\Email\EmailAuthentication;
-use Filament\Auth\MultiFactor\Email\Notifications\VerifyEmailAuthentication;
 use Filament\Facades\Filament;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,7 @@ class MultiFactorAuthenticationTest extends TestCase
     {
         $code = null;
 
-        Notification::assertSentTo($user, VerifyEmailAuthentication::class, function ($notification) use (&$code) {
+        Notification::assertSentTo($user, EmailOtpCode::class, function ($notification) use (&$code) {
             $code = $notification->code;
 
             return true;
@@ -129,6 +130,32 @@ class MultiFactorAuthenticationTest extends TestCase
         $this->assertTrue($provider->sendCode($user));
         $this->assertTrue($provider->sendCode($user));
         $this->assertFalse($provider->sendCode($user));
+    }
+
+    /**
+     * Bawaan Filament mengirim OTP lewat queue; di shared hosting itu berarti telat sampai
+     * 1 menit (cron). Kita pakai notifikasi sendiri yang dikirim langsung (05 §1, 08 C18).
+     */
+    public function test_email_otp_is_sent_immediately_not_queued(): void
+    {
+        $this->assertSame(EmailOtpCode::class, $this->emailProvider('admin')->getCodeNotification());
+        $this->assertSame(EmailOtpCode::class, $this->emailProvider('ortu')->getCodeNotification());
+        $this->assertNotInstanceOf(ShouldQueue::class, new EmailOtpCode('123456', 5));
+    }
+
+    public function test_email_otp_mail_contains_code_and_no_links(): void
+    {
+        $user = User::factory()->make(['name' => 'Ibu Sari']);
+        $html = (string) (new EmailOtpCode('482913', 5))->toMail($user)->render();
+
+        $this->assertStringContainsString('482913', $html);
+        $this->assertStringContainsString('5 menit', $html);
+        $this->assertStringContainsString('Ibu Sari', $html);
+        // Tidak boleh ada tombol/tautan ke halaman login atau panel (anti-phishing).
+        $this->assertStringNotContainsString('/login', $html);
+        $this->assertStringNotContainsString('/admin', $html);
+        $this->assertStringNotContainsString('/ortu', $html);
+        $this->assertStringNotContainsString('class="button', $html);
     }
 
     public function test_totp_secret_and_recovery_codes_are_encrypted_at_rest(): void

@@ -21,10 +21,24 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
 - Migrasi kolom MFA di `users` (`has_email_authentication` default true, `app_authentication_secret`, `app_authentication_recovery_codes`).
 - `tests/Feature/Auth/MultiFactorAuthenticationTest.php`: mengunci perilaku MFA bawaan yang diandalkan (hash OTP, sekali pakai, kedaluwarsa, throttle, enkripsi TOTP).
 
+- **RBAC (Fase 1 langkah 4–5)**: spatie/laravel-permission 6.25 + Filament Shield 4.3 (menu Role di `/admin/shield/roles`). Role bawaan di `app/Support/Roles.php`: `super_admin`, `kepala_sekolah`, `admin_konten`, `wali_kelas`, `guru_mapel`, `ortu`. `RoleSeeder` idempoten.
+- `User::canAccessPanel()`: staf → `/admin`, ortu → `/ortu`, tanpa role → ditolak.
+- Akun demo per role di `DatabaseSeeder` (hanya `local`/`testing`).
+- `tests/Feature/Auth/PanelAccessTest.php`: matriks role × panel, akses HTTP, Super Admin via Gate, menu Role hanya untuk Super Admin.
+
+- `App\Notifications\Auth\EmailOtpCode`: email OTP berbahasa Indonesia tanpa tautan login, **dikirim langsung** (bukan queue).
+
+### Diubah
+- Locale aplikasi `id` (Faker `id_ID`) dan `APP_NAME="SDN 110 Pasirkaliki Komarabudi"` di `.env.example`.
+
+### Diperbaiki
+- OTP email bawaan Filament dikirim lewat queue (`ShouldQueue`), sehingga di shared hosting bisa telat sampai 1 menit dan di lokal tidak muncul sampai worker jalan. Kedua panel sekarang memakai `EmailOtpCode` (sinkron).
+
 ### Keamanan
+- Super Admin mendapat semua izin lewat `Gate::before` (`define_via_gate`). Role `panel_user` bawaan Shield dimatikan, supaya akses panel hanya dari role eksplisit.
 - Secret TOTP dan kode pemulihan disimpan terenkripsi (cast dari Filament) dan disembunyikan dari serialisasi.
 - `.gitignore` memblokir file yang berpotensi berisi data pribadi: `*.sql`, `*.sql.gz`, `*.zip`, `*.xlsx`, `*.xls`, `*.csv`, `/backups`, `.env.*` (kecuali `.env.example`).
 
 ### Belum dikerjakan (Fase 1)
-- `canAccessPanel()` belum diimplementasikan. Di produksi Filament menolak semua user sampai ini dibuat.
-- RBAC (Shield), lapisan auth kustom (batas percobaan per kode, lockout, jeda kirim ulang, MFA wajib Super Admin, blokir nonaktifkan OTP email, ingat perangkat, sudo mode), audit log, backup.
+- Permission per resource (dibuat dengan `shield:generate` saat resource pertama ada) dan pembagian izin per role.
+- Lapisan auth kustom (batas percobaan per kode, lockout, jeda kirim ulang, MFA wajib Super Admin, blokir nonaktifkan OTP email, ingat perangkat, sudo mode), audit log, backup.
