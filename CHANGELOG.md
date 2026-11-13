@@ -14,6 +14,8 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
 - Panel Filament `admin` (`/admin`) dan `ortu` (`/ortu`), keduanya dengan halaman login.
 - `README.md`: setup lokal, perintah umum, aturan data.
 - `CHANGELOG.md` (file ini).
+- `HOW-TO-RUN.md`: cara menjalankan lokal, diuji dari clone bersih (Windows + XAMPP). Mencatat bahwa `composer run dev` tidak jalan di Windows karena Pail butuh `pcntl`.
+- `CLAUDE.md`: panduan untuk AI (rujukan ke HOW-TO-RUN, repo docs, arsitektur, batasan shared hosting & data pribadi).
 
 ### Keamanan
 - `.gitignore` memblokir file yang berpotensi berisi data pribadi: `*.sql`, `*.sql.gz`, `*.zip`, `*.xlsx`, `*.xls`, `*.csv`, `/backups`, `.env.*` (kecuali `.env.example`).
