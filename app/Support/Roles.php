@@ -56,8 +56,8 @@ final class Roles
                 'ViewAll:Student',      // melihat seluruh siswa, bukan hanya satu kelas
                 'ViewAny:Attendance',   // rekap absensi semua kelas
             ],
-            self::WALI_KELAS => [...$teacher, 'Record:Attendance', 'ViewAny:Attendance'],
-            self::GURU_MAPEL => $teacher,
+            self::WALI_KELAS => [...$teacher, 'Record:Attendance', 'ViewAny:Attendance', 'Manage:Assessment'],
+            self::GURU_MAPEL => [...$teacher, 'Manage:Assessment'],
             self::ADMIN_KONTEN => [
                 ...$grant($crud, $content),
                 ...$grant(['ViewAny', 'View', 'Update', 'Delete'], ['ContactMessage']),
