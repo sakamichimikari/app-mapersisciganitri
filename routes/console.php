@@ -2,6 +2,7 @@
 
 use App\Academic\GuardianInvitations;
 use App\Academic\Promotion;
+use App\Backup\OffsiteBackup;
 use App\Models\AuditLog;
 use App\Models\ChangeRequest;
 use App\Models\ContactMessage;
@@ -30,6 +31,12 @@ Schedule::command('model:prune', ['--model' => [AuditLog::class, ContactMessage:
 Schedule::command('backup:clean')->daily()->at('01:00');
 Schedule::command('backup:run')->daily()->at('01:30');
 Schedule::command('backup:monitor')->daily()->at('03:00');
+
+// Salinan off-site ke Google Drive sekolah (06 §4, SEC-08) + peringatan bila > 26 jam tidak terkirim.
+Schedule::call(fn () => app(OffsiteBackup::class)->syncSafely())
+    ->name('backup-ke-google-drive')->daily()->at('02:15')->withoutOverlapping();
+Schedule::call(fn () => app(OffsiteBackup::class)->monitor())
+    ->name('cek-backup-google-drive')->daily()->at('03:05');
 
 // File impor Excel yang tertinggal (mis. browser ditutup sebelum "Batal") berisi data siswa:
 // hapus yang berumur > 1 hari (08 C14, §5).

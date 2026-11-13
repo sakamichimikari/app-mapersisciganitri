@@ -19,6 +19,14 @@ return [
     ],
 
     // Cloudflare Turnstile untuk form kontak (docs 06 §5). Kosong = tidak dipakai (mis. di lokal).
+    // Salinan backup off-site (docs 06 §4). Lihat 13-DEPLOY §11 dan php artisan backup:google-auth.
+    'google_drive' => [
+        'client_id' => env('GOOGLE_DRIVE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_DRIVE_CLIENT_SECRET'),
+        'refresh_token' => env('GOOGLE_DRIVE_REFRESH_TOKEN'),
+        'folder_id' => env('GOOGLE_DRIVE_FOLDER_ID'),
+    ],
+
     'turnstile' => [
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret' => env('TURNSTILE_SECRET_KEY'),
