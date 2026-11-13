@@ -1,5 +1,6 @@
 <?php
 
+use App\Academic\GuardianInvitations;
 use App\Models\AuditLog;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
@@ -12,6 +13,10 @@ use Illuminate\Support\Facades\Storage;
 
 // Proses antrean email & tugas latar tanpa worker yang terus hidup (cocok untuk shared hosting).
 Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
+
+// Undangan portal orang tua: kirim bertahap, maks 200/hari (06 §5).
+Schedule::call(fn () => app(GuardianInvitations::class)->sendQueued())
+    ->name('kirim-undangan-ortu')->everyTenMinutes()->withoutOverlapping();
 
 // Retensi: audit log > 2 tahun (keputusan #13).
 Schedule::command('model:prune', ['--model' => [AuditLog::class]])->daily()->at('02:30');
