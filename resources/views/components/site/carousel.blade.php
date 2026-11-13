@@ -35,8 +35,9 @@
                     <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-tinta/85 to-transparent p-5 pt-16 text-white">
                         @if ($slide->title)<p class="text-xl font-semibold leading-snug">{{ $slide->title }}</p>@endif
                         @if ($slide->subtitle)<p class="mt-1 text-white/85">{{ $slide->subtitle }}</p>@endif
-                        @if ($slide->cta_label && $slide->cta_url)
-                            <a href="{{ $slide->cta_url }}" class="mt-3 inline-flex min-h-11 items-center rounded-md bg-white px-4 font-semibold text-tinta hover:bg-kertas">{{ $slide->cta_label }}</a>
+                        {{-- Sanitasi saat render juga: baris lama bisa berisi skema berbahaya (SEC-02). --}}
+                        @if ($slide->cta_label && \App\Support\SafeUrl::sanitize($slide->cta_url))
+                            <a href="{{ \App\Support\SafeUrl::sanitize($slide->cta_url) }}" class="mt-3 inline-flex min-h-11 items-center rounded-md bg-white px-4 font-semibold text-tinta hover:bg-kertas">{{ $slide->cta_label }}</a>
                         @endif
                     </figcaption>
                 @endif

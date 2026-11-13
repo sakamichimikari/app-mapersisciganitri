@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Slides;
 use App\Filament\Resources\Slides\Pages\ManageSlides;
 use App\Filament\Support\Fields;
 use App\Models\Slide;
+use App\Support\SafeUrl;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -48,7 +49,10 @@ class SlideResource extends Resource
             TextInput::make('subtitle')->label('Kalimat pendek (opsional)')->maxLength(200),
             TextInput::make('cta_label')->label('Tulisan tombol (opsional)')->placeholder('Contoh: Info SPMB'),
             TextInput::make('cta_url')->label('Tombol menuju ke')->placeholder('/spmb')
-                ->helperText('Alamat di website ini, mis. /spmb, atau alamat lengkap https://…')
+                ->helperText('Alamat di website ini, mis. /spmb, atau alamat lengkap yang diawali https://')
+                ->regex(SafeUrl::PATTERN)
+                ->validationMessages(['regex' => 'Isi dengan alamat di website ini (diawali /) atau alamat lengkap yang diawali https://.'])
+                ->maxLength(500)
                 ->requiredWith('cta_label'),
             Toggle::make('is_active')->label('Tampilkan')->default(true),
         ]);

@@ -22,6 +22,9 @@ class DemoContentSeeder extends Seeder
 {
     public function run(): void
     {
+        // SEC-39: seeder ini menimpa halaman (mis. kebijakan privasi) dan bisa dipanggil langsung di produksi.
+        abort_unless(app()->environment(['local', 'testing']), 403, 'Seeder demo hanya untuk local/testing.');
+
         $profile = SchoolProfile::query()->first();
         $profile?->update([
             'vision' => '(Contoh) Terwujudnya peserta didik yang beriman, berakhlak mulia, cerdas, dan peduli lingkungan.',

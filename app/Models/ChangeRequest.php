@@ -38,6 +38,9 @@ class ChangeRequest extends Model
 
     protected array $auditSensitive = ['payload', 'attachment'];
 
+    /** Tidak ikut serialisasi (toArray/JSON/Livewire), supaya nilai lama/baru terdekripsi tidak bocor (SEC-15). */
+    protected $hidden = ['payload', 'attachment'];
+
     protected function casts(): array
     {
         return [

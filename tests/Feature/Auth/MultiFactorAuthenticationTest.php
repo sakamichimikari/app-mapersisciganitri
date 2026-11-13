@@ -58,16 +58,20 @@ class MultiFactorAuthenticationTest extends TestCase
         $this->assertSame(5, $this->emailProvider('ortu')->getCodeExpiryMinutes());
     }
 
-    public function test_only_admin_panel_offers_app_authentication_with_recovery_codes(): void
+    /**
+     * Dulu test ini mengunci "panel ortu TANPA TOTP". Itu justru celah SEC-01: kedua panel berbagi guard
+     * dan sesi, dan Super Admin ber-TOTP tidak mendapat OTP email, jadi login lewat /ortu hanya butuh
+     * password. Sekarang kedua panel menawarkan TOTP dengan kode pemulihan.
+     */
+    public function test_both_panels_offer_app_authentication_with_recovery_codes(): void
     {
-        $adminApp = collect(Filament::getPanel('admin')->getMultiFactorAuthenticationProviders())
-            ->first(fn ($p) => $p instanceof AppAuthentication);
-        $ortuApp = collect(Filament::getPanel('ortu')->getMultiFactorAuthenticationProviders())
-            ->first(fn ($p) => $p instanceof AppAuthentication);
+        foreach (['admin', 'ortu'] as $panel) {
+            $app = collect(Filament::getPanel($panel)->getMultiFactorAuthenticationProviders())
+                ->first(fn ($p) => $p instanceof AppAuthentication);
 
-        $this->assertNotNull($adminApp);
-        $this->assertTrue($adminApp->isRecoverable());
-        $this->assertNull($ortuApp);
+            $this->assertNotNull($app, "Panel {$panel} harus punya TOTP.");
+            $this->assertTrue($app->isRecoverable(), "Panel {$panel}");
+        }
     }
 
     public function test_email_otp_is_six_digits_and_stored_only_as_a_hash(): void

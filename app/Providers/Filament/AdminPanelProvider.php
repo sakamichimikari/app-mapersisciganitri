@@ -8,6 +8,7 @@ use App\Filament\Account\DevicesAndSessions;
 use App\Filament\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Http\Middleware\EnsureSuperAdminHasAppAuthentication;
+use App\Http\Middleware\SecurityHeaders;
 use App\Models\SchoolProfile;
 use App\Notifications\Auth\EmailOtpCode;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
@@ -76,6 +77,8 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([])
             ->middleware([
+                // Route panel Filament tidak melewati grup `web`, jadi header keamanan dipasang di sini (SEC-09).
+                SecurityHeaders::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,

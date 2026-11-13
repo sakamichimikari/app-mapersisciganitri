@@ -10,7 +10,9 @@ use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\MultiFactor\MultiFactorChallenge;
 use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\Hidden;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Unexposed;
 use Illuminate\Support\Arr;
@@ -65,6 +67,16 @@ class Login extends BaseLogin
         }
 
         return $response;
+    }
+
+    /**
+     * "Ingat saya" bawaan Laravel membuat cookie recaller berumur 400 hari yang melewati MFA, idle
+     * timeout, dan kebijakan perangkat tepercaya (SEC-04). Komponennya diganti field tersembunyi
+     * yang tidak pernah mengirim nilai, jadi `remember` selalu false.
+     */
+    protected function getRememberFormComponent(): Component
+    {
+        return Hidden::make('remember')->default(false)->dehydrated(false);
     }
 
     protected function getMultiFactorChallenge(): MultiFactorChallenge

@@ -4,6 +4,7 @@ use App\Academic\GuardianInvitations;
 use App\Academic\Promotion;
 use App\Models\AuditLog;
 use App\Models\ChangeRequest;
+use App\Models\ContactMessage;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
 
@@ -20,8 +21,9 @@ Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->
 Schedule::call(fn () => app(GuardianInvitations::class)->sendQueued())
     ->name('kirim-undangan-ortu')->everyTenMinutes()->withoutOverlapping();
 
-// Retensi: audit log > 2 tahun (keputusan #13).
-Schedule::command('model:prune', ['--model' => [AuditLog::class]])->daily()->at('02:30');
+// Retensi: audit log > 2 tahun (keputusan #13) dan pesan kontak > 1 tahun (06 §4, janji di kebijakan
+// privasi). SEC-26: ContactMessage::prunable() sudah ada tetapi sebelumnya tidak pernah dijadwalkan.
+Schedule::command('model:prune', ['--model' => [AuditLog::class, ContactMessage::class]])->daily()->at('02:30');
 
 // Backup harian terenkripsi (docs 06 §4): hapus yang > 30 hari, buat baru, lalu cek kesehatan
 // (email ke BACKUP_NOTIFICATION_EMAIL hanya bila gagal / backup terlalu tua).

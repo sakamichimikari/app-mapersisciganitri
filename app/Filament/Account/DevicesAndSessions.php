@@ -13,6 +13,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * "Perangkat & sesi" (docs 04 §3 "Sesi saya"): perangkat yang diingat + sesi aktif,
@@ -108,6 +109,9 @@ class DevicesAndSessions extends Page
                     ->filter(fn (string $id): bool => hash_equals(hash('sha256', $id), (string) ($arguments['session'] ?? '')))
                     ->each(fn (string $id) => DB::table(config('session.table', 'sessions'))->where('id', $id)->delete());
 
+                // Putuskan juga cookie recaller lama yang masih beredar (SEC-05).
+                $this->rotateRememberToken();
+
                 Notification::make()->title('Sesi sudah dikeluarkan')->success()->send();
             });
     }
@@ -129,8 +133,18 @@ class DevicesAndSessions extends Page
 
                 app(TrustedDevices::class)->revokeAll($this->user());
 
+                // Tanpa ini cookie recaller di perangkat lain langsung membuat sesi baru (SEC-05).
+                $this->rotateRememberToken();
+
                 Notification::make()->title('Semua perangkat lain sudah keluar')->success()->send();
             });
+    }
+
+    /** Ganti `remember_token` supaya cookie recaller yang sudah ada tidak berlaku lagi. */
+    private function rotateRememberToken(): void
+    {
+        $user = $this->user();
+        $user->forceFill(['remember_token' => Str::random(60)])->saveQuietly();
     }
 
     /** @return Collection<int, string> */

@@ -73,10 +73,15 @@ class GuardiansRelationManager extends RelationManager
                         ->label('Cabut akses portal')
                         ->icon(Heroicon::OutlinedNoSymbol)
                         ->color('danger')
+                        // SEC-07: tanpa authorize(), Filament mengizinkan Action kustom bagi siapa pun yang
+                        // bisa membuka relation manager ini (mis. guru mapel). Dokumen: hanya operator/Super Admin.
+                        ->authorize(fn (): bool => self::canRevokePortal())
                         ->visible(fn (Guardian $record): bool => ! $record->pivot->revoked_at)
                         ->schema([Textarea::make('reason')->label('Alasan')->required()
                             ->helperText('Contoh: berdasarkan surat kepala sekolah no. … (perubahan hak asuh).')])
                         ->action(function (Guardian $record, array $data): void {
+                            abort_unless(self::canRevokePortal(), 403);
+
                             $this->getOwnerRecord()->guardians()->updateExistingPivot($record->id, [
                                 'can_access_portal' => false,
                                 'revoked_at' => now(),
@@ -86,9 +91,16 @@ class GuardiansRelationManager extends RelationManager
                             app(AuditLogger::class)->record('guardian.portal_revoked', $this->getOwnerRecord(), ['wali' => $record->name, 'alasan' => $data['reason']]);
                         }),
                 ),
-                DetachAction::make()->label('Lepas'),
+                // "Lepas" menghapus hubungan wali–siswa: sama sensitifnya dengan mencabut akses (SEC-41).
+                DetachAction::make()->label('Lepas')->authorize(fn (): bool => self::canRevokePortal()),
             ])
             ->emptyStateHeading('Belum ada data orang tua/wali');
+    }
+
+    /** Izin khusus (default hanya Super Admin lewat Gate::before), sama pola dengan `Promote:Student`. */
+    private static function canRevokePortal(): bool
+    {
+        return (bool) Filament::auth()->user()?->can('RevokePortal:Guardian');
     }
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool

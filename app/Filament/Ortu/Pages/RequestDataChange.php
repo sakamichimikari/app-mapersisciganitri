@@ -20,6 +20,7 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Filament\Support\Components\Attributes\Unexposed;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 
@@ -58,18 +59,23 @@ class RequestDataChange extends Page
         return 'Ubah data yang perlu diperbaiki untuk '.$this->student()->name.'. Perubahan berlaku setelah diperiksa wali kelas dan disetujui operator sekolah.';
     }
 
+    // SEC-15: method publik komponen Livewire bisa dipanggil dari browser (`$wire.history()`) dan nilai
+    // kembaliannya dikirim ke JS. #[Unexposed] menutup itu; method tetap bisa dipakai dari Blade/PHP.
+    #[Unexposed]
     public function student(): Student
     {
         return Student::visibleTo($this->user())->where('ulid', $this->studentUlid)->firstOrFail();
     }
 
     /** Data wali milik user yang login untuk anak ini. */
+    #[Unexposed]
     public function guardian(): Guardian
     {
         return $this->student()->guardians()->where('guardians.user_id', $this->user()->getKey())->firstOrFail();
     }
 
     /** @return Collection<int, ChangeRequest> */
+    #[Unexposed]
     public function history(): Collection
     {
         return ChangeRequest::where('student_id', $this->student()->id)->latest()->limit(5)->get();

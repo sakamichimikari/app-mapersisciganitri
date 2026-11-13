@@ -24,6 +24,9 @@ class DemoAcademicSeeder extends Seeder
 {
     public function run(): void
     {
+        // SEC-39: seeder ini bisa dipanggil langsung (`db:seed --class=...`), tidak hanya lewat DatabaseSeeder.
+        abort_unless(app()->environment(['local', 'testing']), 403, 'Seeder demo hanya untuk local/testing.');
+
         if (AcademicYear::where('name', '2026/2027')->exists()) {
             return;
         }

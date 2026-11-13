@@ -8,8 +8,11 @@ use App\Filament\Account\DevicesAndSessions;
 use App\Filament\Auth\Login;
 use App\Filament\Ortu\Pages\ActivateAccount;
 use App\Filament\Ortu\Pages\Dashboard;
+use App\Http\Middleware\EnsureSuperAdminHasAppAuthentication;
+use App\Http\Middleware\SecurityHeaders;
 use App\Notifications\Auth\EmailOtpCode;
 use Filament\Actions\Action;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -42,7 +45,11 @@ class OrtuPanelProvider extends PanelProvider
                 ->name('aktivasi'))
             ->profile()
             // Ortu: cukup OTP email (docs 06 §2). Masa berlaku 5 menit (default Filament 4).
+            // SEC-01: kedua panel memakai guard dan sesi yang sama. Super Admin yang punya TOTP tidak
+            // mendapat OTP email (User::hasEmailAuthentication), jadi tanpa provider TOTP di sini login
+            // lewat /ortu selesai hanya dengan password dan sesinya berlaku juga di /admin.
             ->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable(),
                 SchoolEmailAuthentication::make()
                     ->codeExpiryMinutes(5)
                     // Dikirim langsung, bukan lewat queue (docs 05 §1).
@@ -72,6 +79,8 @@ class OrtuPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Ortu/Widgets'), for: 'App\Filament\Ortu\Widgets')
             ->widgets([])
             ->middleware([
+                // Route panel Filament tidak melewati grup `web`, jadi header keamanan dipasang di sini (SEC-09).
+                SecurityHeaders::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
@@ -84,6 +93,8 @@ class OrtuPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                // Super Admin wajib TOTP di panel mana pun (SEC-01).
+                EnsureSuperAdminHasAppAuthentication::class,
             ]);
     }
 }

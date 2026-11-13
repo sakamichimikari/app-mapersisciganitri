@@ -18,6 +18,9 @@ class ContactForm extends Component
 {
     public const MAX_PER_WINDOW = 3;
 
+    /** Verifikasi Turnstile yang gagal per IP per 10 menit sebelum diblokir sementara. */
+    public const MAX_FAILED_VERIFICATIONS = 10;
+
     public string $name = '';
 
     public string $contact = '';
@@ -86,7 +89,18 @@ class ContactForm extends Component
             return;
         }
 
+        // SEC-25: percobaan verifikasi yang gagal dihitung terpisah. Tanpa ini penyerang bisa mengirim
+        // ratusan token palsu, tiap request memicu HTTP keluar sinkron dan menghabiskan worker PHP.
+        $failKey = 'contact-form-fail:'.sha1((string) request()->ip());
+
+        if (RateLimiter::tooManyAttempts($failKey, self::MAX_FAILED_VERIFICATIONS)) {
+            $this->addError('message', 'Terlalu banyak percobaan verifikasi. Coba lagi beberapa menit lagi, atau hubungi sekolah lewat telepon.');
+
+            return;
+        }
+
         if (! $this->turnstilePasses()) {
+            RateLimiter::hit($failKey, 600);
             $this->addError('message', 'Verifikasi keamanan gagal. Muat ulang halaman lalu coba lagi.');
 
             return;
@@ -109,7 +123,14 @@ class ContactForm extends Component
         $secret = config('services.turnstile.secret');
 
         if (blank($secret)) {
-            return true;
+            // Fail-closed di produksi (SEC-25): secret yang lupa diisi tidak boleh mematikan proteksi
+            // spam secara diam-diam. Di lokal/test tetap lolos supaya form bisa dicoba tanpa akun Cloudflare.
+            return ! app()->isProduction();
+        }
+
+        // Tanpa token tidak perlu memanggil Cloudflare.
+        if (blank($this->turnstileToken)) {
+            return false;
         }
 
         return (bool) Http::asForm()->timeout(5)->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
