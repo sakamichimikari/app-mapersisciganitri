@@ -36,6 +36,17 @@ class Classroom extends Model
         return $this->hasMany(TeachingAssignment::class);
     }
 
+    /**
+     * Apakah kelas ini sudah punya absensi atau penilaian? Dipakai untuk menolak penghapusan (SEC-17):
+     * FK `cascadeOnDelete` menghapus semuanya langsung di database tanpa event model, jadi audit log
+     * tidak mencatat baris yang hilang.
+     */
+    public function hasRecords(): bool
+    {
+        return Attendance::where('classroom_id', $this->getKey())->exists()
+            || Assessment::where('classroom_id', $this->getKey())->exists();
+    }
+
     /** @param  Builder<Classroom>  $query */
     public function scopeInActiveYear(Builder $query): void
     {

@@ -52,4 +52,10 @@ class AcademicYear extends Model
     {
         return $this->hasMany(Classroom::class)->orderBy('grade')->orderBy('name');
     }
+
+    /** Ada kelas di tahun ajaran ini yang sudah punya absensi/penilaian? (SEC-17, lihat Classroom::hasRecords) */
+    public function hasRecords(): bool
+    {
+        return $this->classrooms()->get()->contains(fn (Classroom $classroom): bool => $classroom->hasRecords());
+    }
 }

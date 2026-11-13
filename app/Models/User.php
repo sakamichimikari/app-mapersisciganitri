@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Audit\Auditable;
 use App\Auth\TrustedDevices;
+use App\Notifications\Auth\EmailAddressChanged;
 use App\Support\Roles;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -97,6 +99,18 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
                 app(TrustedDevices::class)->revokeAll($user);
             }
 
+            // Email diganti (SEC-06): kode OTP berikutnya ke alamat baru, jadi pemilik lama diberi tahu
+            // (tanpa tautan) dan perangkat tepercaya dicabut supaya faktor lama tidak ikut berlaku.
+            // Di event `updated` nilai asli (sebelum disimpan) masih tersedia lewat getOriginal().
+            if ($user->wasChanged('email')) {
+                $old = (string) $user->getOriginal('email');
+                app(TrustedDevices::class)->revokeAll($user);
+
+                if (filled($old)) {
+                    Notification::route('mail', $old)->notify(new EmailAddressChanged((string) $user->name, self::maskEmail((string) $user->email)));
+                }
+            }
+
             // Akun dinonaktifkan (SEC-44): putuskan semua cara masuk yang masih hidup. Sesi lama juga
             // ditolak oleh canAccessPanel() di tiap request, tetapi baris sesi dan perangkat tepercaya
             // dibersihkan supaya tidak ada yang tersisa bila akun diaktifkan lagi.
@@ -110,6 +124,14 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
                 $user->forceFill(['remember_token' => Str::random(60)])->saveQuietly();
             }
         });
+    }
+
+    /** `budi.santoso@contoh.id` → `b***@contoh.id` (alamat baru tidak ditampilkan utuh di email ke alamat lama). */
+    public static function maskEmail(string $email): string
+    {
+        [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
+
+        return ($local === '' ? '' : mb_substr($local, 0, 1)).'***@'.$domain;
     }
 
     /** Status akun yang dipakai kode (kolom `users.status`). `status` sengaja tidak mass-assignable. */

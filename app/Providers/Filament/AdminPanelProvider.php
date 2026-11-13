@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Auth\Mfa\SchoolEmailAuthentication;
 use App\Filament\Account\ConfirmIdentity;
 use App\Filament\Account\DevicesAndSessions;
+use App\Filament\Account\EditProfile;
 use App\Filament\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Http\Middleware\EnsureSuperAdminHasAppAuthentication;
@@ -40,7 +41,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->viteTheme('resources/css/filament/sekolah/theme.css')
             ->login(Login::class) // + kunci akun/IP (docs 06 §2)
-            ->profile()
+            ->profile(EditProfile::class)
             // Staf: OTP email untuk semua + TOTP (dengan kode pemulihan) yang diwajibkan
             // khusus Super Admin lewat EnsureSuperAdminHasAppAuthentication (docs 05 §1a).
             // `isRequired` bawaan Filament berlaku untuk seluruh panel, jadi tidak dipakai.

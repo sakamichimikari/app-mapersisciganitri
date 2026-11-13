@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Auth\Mfa\SchoolEmailAuthentication;
 use App\Filament\Account\ConfirmIdentity;
 use App\Filament\Account\DevicesAndSessions;
+use App\Filament\Account\EditProfile;
 use App\Filament\Auth\Login;
 use App\Filament\Ortu\Pages\ActivateAccount;
 use App\Filament\Ortu\Pages\Dashboard;
@@ -43,7 +44,7 @@ class OrtuPanelProvider extends PanelProvider
             ->routes(fn () => Route::get('aktivasi/{token}', ActivateAccount::class)
                 ->middleware('throttle:30,1')
                 ->name('aktivasi'))
-            ->profile()
+            ->profile(EditProfile::class)
             // Ortu: cukup OTP email (docs 06 §2). Masa berlaku 5 menit (default Filament 4).
             // SEC-01: kedua panel memakai guard dan sesi yang sama. Super Admin yang punya TOTP tidak
             // mendapat OTP email (User::hasEmailAuthentication), jadi tanpa provider TOTP di sini login

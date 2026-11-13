@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\AcademicYears;
 
+use App\Auth\SudoMode;
 use App\Filament\Resources\AcademicYears\Pages\ManageAcademicYears;
 use App\Models\AcademicYear;
 use App\Models\Semester;
@@ -13,6 +14,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -77,7 +79,19 @@ class AcademicYearResource extends Resource
                         Semester::where('academic_year_id', $record->id)->where('number', $data['number'])->first()?->update(['is_active' => true]);
                     }),
                 EditAction::make(),
-                DeleteAction::make()->modalDescription('Semua kelas, absensi, dan nilai di tahun ajaran ini ikut terhapus. Biasanya tahun ajaran lama cukup dibiarkan.'),
+                // SEC-17: konfirmasi identitas, dan ditolak bila sudah ada absensi/nilai di kelas-kelasnya.
+                SudoMode::guard(
+                    DeleteAction::make()->modalDescription('Semua kelas di tahun ajaran ini ikut terhapus. Tahun ajaran yang sudah punya absensi atau nilai tidak bisa dihapus; biarkan sebagai arsip.'),
+                    function (DeleteAction $action, AcademicYear $record): void {
+                        if ($record->hasRecords()) {
+                            Notification::make()->title('Tahun ajaran tidak bisa dihapus')
+                                ->body('Sudah ada absensi atau nilai di tahun ajaran ini. Biarkan sebagai arsip.')
+                                ->danger()->send();
+
+                            $action->cancel();
+                        }
+                    },
+                ),
             ])
             ->emptyStateHeading('Belum ada tahun ajaran')
             ->emptyStateDescription('Mulai dengan menambahkan tahun ajaran berjalan, misalnya 2026/2027.');

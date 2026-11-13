@@ -5,6 +5,7 @@ namespace App\Auth;
 use App\Audit\AuditLogger;
 use App\Filament\Account\ConfirmIdentity;
 use App\Models\User;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
@@ -57,8 +58,13 @@ class SudoMode
      * dibuka penting untuk aksi yang menampilkan data di isi modal (mis. NIK lengkap), karena
      * isi modal sudah dirender sebelum tombol apa pun ditekan.
      * Panggil guard() SETELAH fillForm()/mountUsing() agar tidak tertimpa.
+     *
+     * `before()` milik Filament hanya menyimpan SATU callback, jadi guard() menggantikan `before()`
+     * yang sudah dipasang. Pemeriksaan tambahan (mis. "tolak hapus bila sudah ada data", SEC-17) harus
+     * lewat `$afterConfirmed`: dijalankan setelah konfirmasi identitas lolos, dengan `$action` dan
+     * `$record` tersedia seperti pada closure Filament biasa.
      */
-    public static function guard(Action $action): Action
+    public static function guard(Action $action, ?Closure $afterConfirmed = null): Action
     {
         $originalMount = $action->getMountUsing();
 
@@ -68,7 +74,13 @@ class SudoMode
 
                 return $action->evaluate($originalMount, ['schema' => $schema, 'form' => $schema]);
             })
-            ->before(fn () => self::haltUnlessConfirmed());
+            ->before(function (Action $action) use ($afterConfirmed): void {
+                self::haltUnlessConfirmed();
+
+                if ($afterConfirmed) {
+                    $action->evaluate($afterConfirmed);
+                }
+            });
     }
 
     private static function haltUnlessConfirmed(): void

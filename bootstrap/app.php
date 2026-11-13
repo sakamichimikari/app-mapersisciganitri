@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\StatelessPublicPages;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,6 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Header keamanan + Cache-Control no-store untuk /admin, /ortu, /livewire (06 §5, 08 C7).
         $middleware->web(append: [SecurityHeaders::class]);
+
+        // Halaman publik tanpa sesi/cookie, kecuali /kontak (SEC-48). Paling luar supaya jalan sebelum StartSession.
+        $middleware->web(prepend: [StatelessPublicPages::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

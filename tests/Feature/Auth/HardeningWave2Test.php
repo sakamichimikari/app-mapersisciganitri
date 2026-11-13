@@ -3,19 +3,30 @@
 namespace Tests\Feature\Auth;
 
 use App\Academic\ChangeRequests;
+use App\Auth\SudoMode;
 use App\Auth\TrustedDevices;
+use App\Filament\Account\EditProfile;
+use App\Filament\Resources\Classrooms\Pages\EditClassroom;
+use App\Models\Attendance;
 use App\Models\ChangeRequest;
 use App\Models\Classroom;
 use App\Models\Guardian;
 use App\Models\Student;
 use App\Models\TrustedDevice;
 use App\Models\User;
+use App\Notifications\Auth\EmailAddressChanged;
 use App\Support\Roles;
 use Database\Seeders\DemoAcademicSeeder;
 use Database\Seeders\RoleSeeder;
+use Database\Seeders\SchoolProfileSeeder;
+use Filament\Actions\DeleteAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -227,6 +238,155 @@ class HardeningWave2Test extends TestCase
     {
         $this->assertSame(0, Student::visibleToGuardian($this->admin)->count());
         $this->assertSame(48, Student::visibleToStaff($this->admin)->count());
+    }
+
+    // ---- SEC-06: email tidak bisa diganti sendiri; email lama diberi tahu --------------------------------
+
+    public function test_profile_email_field_is_locked_and_ignored_on_save(): void
+    {
+        Filament::setCurrentPanel('admin');
+        $email = $this->homeroom->email;
+
+        $page = Livewire::actingAs($this->homeroom)
+            ->test(EditProfile::class)
+            ->assertFormFieldIsDisabled('email');
+
+        // Field lain tetap bisa diubah.
+        $page->set('data.name', 'Nama Sah Baru')->call('save')->assertHasNoFormErrors();
+        $this->assertSame('Nama Sah Baru', $this->homeroom->fresh()->name);
+        $this->assertSame($email, $this->homeroom->fresh()->email);
+
+        // Manipulasi dari browser: nilai email tidak pernah sampai ke database.
+        $page->set('data.email', 'penyerang@contoh.test')->call('save');
+        $this->assertSame($email, $this->homeroom->fresh()->email, 'Email tidak boleh berubah lewat profil.');
+    }
+
+    public function test_changing_an_email_notifies_the_old_address_and_revokes_trusted_devices(): void
+    {
+        Notification::fake();
+        $old = $this->homeroom->email;
+        $request = Request::create('/admin/login', 'POST', server: ['REMOTE_ADDR' => '203.0.113.5', 'HTTP_USER_AGENT' => 'Uji']);
+        app(TrustedDevices::class)->trust($this->homeroom, $request);
+
+        $this->homeroom->update(['email' => 'budi.santoso@contoh.test']);
+
+        Notification::assertSentOnDemand(EmailAddressChanged::class, function (EmailAddressChanged $mail, array $channels, AnonymousNotifiable $notifiable) use ($old): bool {
+            return $notifiable->routes['mail'] === $old && $mail->maskedNewEmail === 'b***@contoh.test';
+        });
+        $this->assertSame(0, TrustedDevice::where('user_id', $this->homeroom->id)->active()->count());
+    }
+
+    public function test_changing_other_attributes_does_not_send_an_email_change_notice(): void
+    {
+        Notification::fake();
+
+        $this->homeroom->update(['name' => 'Nama Lain']);
+
+        Notification::assertNothingSent();
+    }
+
+    // ---- SEC-48: halaman publik tanpa sesi/cookie, kecuali kontak ---------------------------------------
+
+    public function test_public_pages_set_no_cookies_and_create_no_session_rows(): void
+    {
+        config(['session.driver' => 'database']);
+        $this->seed(SchoolProfileSeeder::class);
+
+        foreach (['/', '/profil', '/berita', '/agenda', '/spmb', '/sitemap.xml'] as $url) {
+            $response = $this->get($url)->assertOk();
+            $this->assertSame([], $response->headers->getCookies(), "{$url} tidak boleh mengirim Set-Cookie.");
+        }
+
+        $this->assertSame(0, DB::table('sessions')->count(), 'Kunjungan ke halaman publik tidak boleh membuat baris sesi.');
+    }
+
+    public function test_contact_page_still_uses_a_session_for_its_form(): void
+    {
+        $this->seed(SchoolProfileSeeder::class);
+
+        $response = $this->get('/kontak')->assertOk();
+
+        $this->assertNotEmpty($response->headers->getCookies(), 'Form kontak (Livewire) butuh sesi dan CSRF.');
+    }
+
+    public function test_panel_login_pages_keep_their_session(): void
+    {
+        $this->assertNotEmpty($this->get('/admin/login')->headers->getCookies());
+    }
+
+    // ---- SEC-10: Content-Security-Policy bertahap -------------------------------------------------------
+
+    public function test_csp_defaults_to_report_only_everywhere(): void
+    {
+        $this->seed(SchoolProfileSeeder::class);
+
+        foreach (['/', '/kontak', '/admin/login', '/ortu/login'] as $url) {
+            $response = $this->get($url);
+            $csp = $response->headers->get('Content-Security-Policy-Report-Only');
+
+            $this->assertNotNull($csp, "{$url} harus punya CSP report-only.");
+            $this->assertNull($response->headers->get('Content-Security-Policy'), "{$url} belum boleh memblokir.");
+            $this->assertStringContainsString("frame-ancestors 'none'", $csp);
+            $this->assertStringContainsString("object-src 'none'", $csp);
+            $this->assertStringContainsString("base-uri 'self'", $csp);
+            $this->assertStringContainsString("form-action 'self'", $csp);
+            $this->assertStringContainsString('https://challenges.cloudflare.com', $csp);
+        }
+    }
+
+    public function test_csp_can_be_switched_to_enforce_or_off(): void
+    {
+        $this->seed(SchoolProfileSeeder::class);
+
+        config(['security.csp_mode' => 'enforce']);
+        $this->assertNotNull($this->get('/')->headers->get('Content-Security-Policy'));
+        $this->assertNull($this->get('/')->headers->get('Content-Security-Policy-Report-Only'));
+
+        config(['security.csp_mode' => 'off']);
+        $this->assertNull($this->get('/')->headers->get('Content-Security-Policy'));
+        $this->assertNull($this->get('/')->headers->get('Content-Security-Policy-Report-Only'));
+    }
+
+    // ---- SEC-17: hapus kelas/tahun ajaran butuh sudo dan ditolak bila sudah ada data -------------------
+
+    public function test_classroom_with_attendance_cannot_be_deleted_even_with_sudo(): void
+    {
+        $classroom = Classroom::where('name', '4A')->first();
+        Attendance::create(['student_id' => $this->child->id, 'classroom_id' => $classroom->id, 'date' => today()->toDateString(), 'status' => 'H']);
+
+        $this->assertTrue($classroom->hasRecords());
+        $this->assertTrue($classroom->academicYear->hasRecords());
+
+        Filament::setCurrentPanel('admin');
+        app(SudoMode::class)->confirm($this->admin);
+
+        Livewire::actingAs($this->admin)
+            ->test(EditClassroom::class, ['record' => $classroom->getKey()])
+            ->callAction(DeleteAction::class);
+
+        $this->assertNotNull(Classroom::find($classroom->id), 'Kelas yang punya absensi tidak boleh terhapus.');
+        $this->assertSame(1, Attendance::where('classroom_id', $classroom->id)->count());
+    }
+
+    public function test_empty_classroom_needs_sudo_to_be_deleted(): void
+    {
+        $classroom = Classroom::create(['academic_year_id' => Classroom::where('name', '4A')->first()->academic_year_id, 'grade' => 6, 'name' => '6Z']);
+        $this->assertFalse($classroom->hasRecords());
+
+        Filament::setCurrentPanel('admin');
+
+        // Tanpa konfirmasi identitas: ditahan.
+        Livewire::actingAs($this->admin)
+            ->test(EditClassroom::class, ['record' => $classroom->getKey()])
+            ->callAction(DeleteAction::class);
+        $this->assertNotNull(Classroom::find($classroom->id));
+
+        // Dengan konfirmasi identitas: terhapus.
+        app(SudoMode::class)->confirm($this->admin);
+        Livewire::actingAs($this->admin)
+            ->test(EditClassroom::class, ['record' => $classroom->getKey()])
+            ->callAction(DeleteAction::class);
+        $this->assertNull(Classroom::find($classroom->id));
     }
 
     // ---- SEC-20: peran bawaan hanya bisa diubah Super Admin ---------------------------------------------
