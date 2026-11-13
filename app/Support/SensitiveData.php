@@ -28,7 +28,7 @@ final class SensitiveData
         $key = (string) config('app.blind_index_key');
 
         if ($key === '') {
-            throw new RuntimeException('BLIND_INDEX_KEY belum diisi di .env (lihat HOW-TO-RUN).');
+            throw new RuntimeException('BLIND_INDEX_KEY belum diisi di .env (lihat 12-HOW-TO-RUN.md di repo docs).');
         }
 
         return hash_hmac('sha256', $normalized, base64_decode($key, true) ?: $key);

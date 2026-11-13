@@ -20,7 +20,7 @@ php artisan migrate
 npm install && npm run build
 php artisan serve                # http://127.0.0.1:8000/admin
 ```
-Panduan lengkap (termasuk Windows/XAMPP dan masalah umum): **[HOW-TO-RUN.md](HOW-TO-RUN.md)**.
+Panduan lengkap (termasuk Windows/XAMPP dan masalah umum): **`12-HOW-TO-RUN.md` di repo docs** ([docs-sdn110pasirkaliki](https://github.com/mughny18/docs-sdn110pasirkaliki/blob/main/12-HOW-TO-RUN.md)). Deploy produksi: `13-DEPLOY.md` di repo docs.
 
 Ekstensi PHP wajib: `intl`, `zip`, `gd`, `pdo_sqlite`/`pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `bcmath`.
 
@@ -38,4 +38,4 @@ Membuat user admin lokal: `php artisan make:filament-user`
 Repo ini **tidak boleh** berisi: `.env`, ekspor Dapodik, formulir email ortu, dump database, backup, atau file Excel/CSV berisi data siswa. `.gitignore` sudah memblokir `*.sql`, `*.zip`, `*.xlsx`, `*.xls`, `*.csv`. Untuk fixture test, pakai data sintetis dan tambahkan pengecualian secara eksplisit.
 
 ## Status & progres
-Lihat `CHANGELOG.md` dan `11-PROGRESS.md` di repo docs. Kerangka awal (14 Nov 2026): Laravel + Filament + dua panel. Fase 1 (auth/MFA, RBAC, audit log, backup) belum dimulai; lihat `07-ROADMAP.md` di repo docs.
+Semua dokumentasi (progres, changelog, cara menjalankan, deploy) ada di repo docs: `11-PROGRESS.md`, `14-CHANGELOG.md`, `12-HOW-TO-RUN.md`, `13-DEPLOY.md`.

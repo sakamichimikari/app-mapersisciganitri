@@ -3,9 +3,9 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Read first
-- **How to run, test, and troubleshoot:** `HOW-TO-RUN.md`. On Windows, `composer run dev` fails (Laravel Pail needs `pcntl`); run `php artisan serve` / `npm run dev` / `queue:listen` separately.
+- **All project markdown lives in the docs repo** (`../docs`), not here (user rule): how to run/test/troubleshoot `12-HOW-TO-RUN.md`, production deploy `13-DEPLOY.md` (+ `scripts/deploy.sh` in this repo), changelog `14-CHANGELOG.md`. Don't add new .md docs to this repo. On Windows, `composer run dev` fails (Laravel Pail needs `pcntl`); run `php artisan serve` / `npm run dev` / `queue:listen` separately.
 - **Planning docs** (PRD, specs, security, decisions) live in the separate repo `mughny18/docs-sdn110pasirkaliki`, usually cloned next to this one as `../docs`. Start with `00-INDEX.md`; current status and next steps are in `11-PROGRESS.md`; decisions are recorded in `07-ROADMAP.md`. Do not re-open decisions recorded there without asking the user.
-- After a work session, add an entry to `CHANGELOG.md` (`[Unreleased]`) here and to `11-PROGRESS.md` in the docs repo.
+- After a work session, add an entry to `14-CHANGELOG.md` (`[Unreleased]`) and `11-PROGRESS.md`, both in the docs repo.
 
 ## Commands
 - Setup: `composer run setup` · Roles + local demo accounts: `php artisan db:seed` (password `password`; email OTP codes appear in `storage/logs/laravel.log`)
