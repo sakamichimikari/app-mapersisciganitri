@@ -17,9 +17,14 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
 - `HOW-TO-RUN.md`: cara menjalankan lokal, diuji dari clone bersih (Windows + XAMPP). Mencatat bahwa `composer run dev` tidak jalan di Windows karena Pail butuh `pcntl`.
 - `CLAUDE.md`: panduan untuk AI (rujukan ke HOW-TO-RUN, repo docs, arsitektur, batasan shared hosting & data pribadi).
 
+- **MFA (Fase 1 langkah 3)**: panel `admin` memakai TOTP + kode pemulihan + OTP email; panel `ortu` memakai OTP email. Masa berlaku OTP 5 menit. Halaman profil aktif di kedua panel.
+- Migrasi kolom MFA di `users` (`has_email_authentication` default true, `app_authentication_secret`, `app_authentication_recovery_codes`).
+- `tests/Feature/Auth/MultiFactorAuthenticationTest.php`: mengunci perilaku MFA bawaan yang diandalkan (hash OTP, sekali pakai, kedaluwarsa, throttle, enkripsi TOTP).
+
 ### Keamanan
+- Secret TOTP dan kode pemulihan disimpan terenkripsi (cast dari Filament) dan disembunyikan dari serialisasi.
 - `.gitignore` memblokir file yang berpotensi berisi data pribadi: `*.sql`, `*.sql.gz`, `*.zip`, `*.xlsx`, `*.xls`, `*.csv`, `/backups`, `.env.*` (kecuali `.env.example`).
 
 ### Belum dikerjakan (Fase 1)
 - `canAccessPanel()` belum diimplementasikan. Di produksi Filament menolak semua user sampai ini dibuat.
-- MFA, RBAC (Shield), audit log, backup.
+- RBAC (Shield), lapisan auth kustom (batas percobaan per kode, lockout, jeda kirim ulang, MFA wajib Super Admin, blokir nonaktifkan OTP email, ingat perangkat, sudo mode), audit log, backup.

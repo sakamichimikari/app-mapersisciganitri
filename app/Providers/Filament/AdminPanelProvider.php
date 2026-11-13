@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,6 +30,15 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile()
+            // Staf: OTP email untuk semua + TOTP (dengan kode pemulihan) yang nanti diwajibkan
+            // khusus Super Admin lewat middleware kustom (docs 05 §1a). `isRequired` bawaan
+            // Filament berlaku untuk seluruh panel dan dievaluasi saat registrasi route,
+            // jadi tidak bisa dipakai untuk mewajibkan per role.
+            ->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable(),
+                EmailAuthentication::make()->codeExpiryMinutes(5),
+            ])
             ->colors([
                 'primary' => Color::Amber,
             ])
