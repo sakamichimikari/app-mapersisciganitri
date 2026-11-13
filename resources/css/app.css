@@ -1,11 +1,111 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/lexend';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/*
+ * Website publik SDN 110 Pasirkaliki Komarabudi (docs 03 §3a).
+ * Gaya formal/institusional (arahan user 14 Nov 2026): tanpa motif dekoratif.
+ * Warna sementara; ganti dengan warna resmi sekolah bila sudah ada (docs 10 B2).
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Lexend Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-merah: #b3261e;        /* merah seragam */
+    --color-merah-tua: #8c1d17;
+    --color-merah-muda: #fbeceb;
+    --color-tinta: #1f2a44;        /* tinta biru tua: teks utama */
+    --color-tinta-pudar: #4a5572;  /* teks sekunder (kontras ≥ 7:1 di atas kertas) */
+    --color-garis: #3d6fb6;        /* biru garis buku */
+    --color-garis-muda: #dce6f5;
+    --color-kertas: #fbfcfe;       /* putih kertas, dingin (bukan krem) */
+    --color-stabilo: #f6c343;      /* hanya untuk pengumuman penting */
+    --color-stabilo-muda: #fff6d9;
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        scroll-padding-top: 5rem;
+    }
+
+    body {
+        @apply bg-kertas text-tinta antialiased;
+        font-feature-settings: 'ss01';
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-garis);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    /* Isi artikel dari editor (sudah dibersihkan HTMLPurifier). */
+    .isi-artikel {
+        @apply text-[1.0625rem] leading-[1.75] text-tinta;
+    }
+
+    .isi-artikel > * + * {
+        @apply mt-5;
+    }
+
+    .isi-artikel h2 {
+        @apply mt-10 text-2xl font-semibold leading-snug;
+    }
+
+    .isi-artikel h3 {
+        @apply mt-8 text-xl font-semibold leading-snug;
+    }
+
+    .isi-artikel a {
+        @apply font-medium text-garis underline decoration-2 underline-offset-4 hover:text-merah;
+    }
+
+    .isi-artikel ul {
+        @apply list-disc pl-6;
+    }
+
+    .isi-artikel ol {
+        @apply list-decimal pl-6;
+    }
+
+    .isi-artikel li + li {
+        @apply mt-2;
+    }
+
+    .isi-artikel blockquote {
+        @apply border-l-4 border-merah pl-5 text-tinta-pudar;
+    }
+
+    .isi-artikel img {
+        @apply h-auto max-w-full rounded-md;
+    }
+
+    .isi-artikel table {
+        @apply w-full border-collapse text-left text-base;
+    }
+
+    .isi-artikel th,
+    .isi-artikel td {
+        @apply border-b border-garis-muda px-3 py-2 align-top;
+    }
 }

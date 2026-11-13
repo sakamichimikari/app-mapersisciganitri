@@ -1,7 +1,27 @@
 <?php
 
+use App\Http\Controllers\Public\SiteController;
+use App\Http\Controllers\Public\SitemapController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+/*
+| Website publik (docs 03 §1). Halaman dirender server (Blade) untuk SEO dan kecepatan.
+| Panel admin (/admin) dan portal ortu (/ortu) didaftarkan oleh Filament.
+*/
+
+Route::controller(SiteController::class)->group(function (): void {
+    Route::get('/', 'home')->name('home');
+    Route::get('/profil', 'profile')->name('profil');
+    Route::get('/guru-dan-staf', 'staff')->name('guru.index');
+    Route::get('/berita', 'posts')->name('berita.index');
+    Route::get('/berita/kategori/{category:slug}', 'posts')->name('berita.kategori');
+    Route::get('/berita/{post:slug}', 'post')->name('berita.show');
+    Route::get('/agenda', 'events')->name('agenda.index');
+    Route::get('/agenda/{event:slug}', 'event')->name('agenda.show');
+    Route::get('/pengumuman', 'announcements')->name('pengumuman.index');
+    Route::get('/spmb', 'spmb')->name('spmb');
+    Route::get('/kontak', 'contact')->name('kontak');
+    Route::get('/halaman/{page:slug}', 'page')->name('halaman.show');
 });
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');

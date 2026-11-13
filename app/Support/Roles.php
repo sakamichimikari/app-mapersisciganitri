@@ -36,9 +36,24 @@ final class Roles
      */
     public static function defaultPermissions(): array
     {
+        $crud = ['ViewAny', 'View', 'Create', 'Update', 'Delete', 'DeleteAny'];
+        $content = ['Category', 'Post', 'Event', 'Announcement', 'Slide', 'Page', 'Staff', 'SpmbInfo'];
+
+        $grant = fn (array $actions, array $models): array => collect($models)
+            ->flatMap(fn (string $model) => collect($actions)->map(fn (string $action) => "{$action}:{$model}"))
+            ->values()
+            ->all();
+
         return [
             self::KEPALA_SEKOLAH => [
                 'ViewAny:AuditLog', 'View:AuditLog',
+                ...$grant(['ViewAny', 'View'], [...$content, 'ContactMessage', 'SchoolProfile']),
+                'Update:SchoolProfile', // mis. memperbarui kata sambutan
+            ],
+            self::ADMIN_KONTEN => [
+                ...$grant($crud, $content),
+                ...$grant(['ViewAny', 'View', 'Update', 'Delete'], ['ContactMessage']),
+                ...$grant(['ViewAny', 'View', 'Update'], ['SchoolProfile']),
             ],
         ];
     }

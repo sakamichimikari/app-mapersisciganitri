@@ -1,0 +1,71 @@
+@php
+    $menu = [
+        ['label' => 'Beranda', 'route' => 'home', 'active' => 'home'],
+        ['label' => 'Profil', 'route' => 'profil', 'active' => ['profil', 'halaman.*']],
+        ['label' => 'Guru & Staf', 'route' => 'guru.index', 'active' => 'guru.*'],
+        ['label' => 'Berita', 'route' => 'berita.index', 'active' => 'berita.*'],
+        ['label' => 'Agenda', 'route' => 'agenda.index', 'active' => ['agenda.*', 'pengumuman.*']],
+        ['label' => 'SPMB', 'route' => 'spmb', 'active' => 'spmb'],
+        ['label' => 'Kontak', 'route' => 'kontak', 'active' => 'kontak'],
+    ];
+@endphp
+
+<header x-data="{ open: false }" class="sticky top-0 z-40 border-b border-garis-muda bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3">
+            <x-site.logo class="size-11 shrink-0" />
+            <span class="min-w-0 leading-tight">
+                <span class="block truncate text-[0.95rem] font-semibold">{{ $school->short_name ?: $school->name }}</span>
+                <span class="block truncate text-xs text-tinta-pudar">{{ $school->city ?: 'Kota Bandung' }}</span>
+            </span>
+        </a>
+
+        <nav class="hidden lg:block" aria-label="Menu utama">
+            <ul class="flex items-center gap-1 text-[0.95rem]">
+                @foreach ($menu as $item)
+                    @php $isActive = request()->routeIs(...(array) $item['active']); @endphp
+                    <li>
+                        <a href="{{ route($item['route']) }}"
+                           @class([
+                               'rounded-md px-3 py-2 transition-colors',
+                               'font-semibold text-merah' => $isActive,
+                               'text-tinta hover:bg-garis-muda/60' => ! $isActive,
+                           ])
+                           @if ($isActive) aria-current="page" @endif>
+                            {{ $item['label'] }}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </nav>
+
+        <button type="button"
+                class="inline-flex size-11 items-center justify-center rounded-md text-tinta hover:bg-garis-muda/60 lg:hidden"
+                @click="open = ! open"
+                :aria-expanded="open.toString()"
+                aria-controls="menu-hp">
+            <span class="sr-only">Buka menu</span>
+            <svg x-show="! open" class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg x-show="open" x-cloak class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+    </div>
+
+    <nav id="menu-hp" x-show="open" x-collapse x-cloak class="border-t border-garis-muda lg:hidden" aria-label="Menu utama">
+        <ul class="mx-auto max-w-6xl px-4 py-2 sm:px-6">
+            @foreach ($menu as $item)
+                @php $isActive = request()->routeIs(...(array) $item['active']); @endphp
+                <li>
+                    <a href="{{ route($item['route']) }}"
+                       @class([
+                           'block rounded-md px-3 py-3 text-base',
+                           'bg-merah-muda font-semibold text-merah' => $isActive,
+                           'hover:bg-garis-muda/60' => ! $isActive,
+                       ])
+                       @if ($isActive) aria-current="page" @endif>
+                        {{ $item['label'] }}
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </nav>
+</header>

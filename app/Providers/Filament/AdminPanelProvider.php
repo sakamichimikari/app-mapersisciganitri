@@ -7,6 +7,7 @@ use App\Filament\Account\ConfirmIdentity;
 use App\Filament\Account\DevicesAndSessions;
 use App\Filament\Auth\Login;
 use App\Http\Middleware\EnsureSuperAdminHasAppAuthentication;
+use App\Models\SchoolProfile;
 use App\Notifications\Auth\EmailOtpCode;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Actions\Action;
@@ -52,6 +53,8 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Amber,
             ])
+            ->navigationGroups(['Website', 'Kotak masuk', 'Sistem'])
+            ->brandName(fn (): string => SchoolProfile::current()->short_name ?: config('app.name'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

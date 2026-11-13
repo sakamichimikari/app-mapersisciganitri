@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+# Panel admin & portal orang tua bukan untuk mesin pencari (docs 04 SEO)
+Disallow: /admin
+Disallow: /ortu
+Disallow: /livewire
+
+Sitemap: /sitemap.xml
