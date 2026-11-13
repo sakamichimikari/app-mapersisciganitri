@@ -79,7 +79,7 @@ class ClassroomResource extends Resource
                 TextColumn::make('name')->label('Kelas')->weight('bold')->sortable(),
                 TextColumn::make('homeroomTeacher.name')->label('Wali kelas')->placeholder('Belum ditentukan'),
                 TextColumn::make('students_count')->label('Jumlah siswa'),
-                TextColumn::make('academicYear.name')->label('Tahun ajaran'),
+                TextColumn::make('academicYear.name')->label('Tahun ajaran')->visibleFrom('md'),
             ])
             ->filters([
                 SelectFilter::make('academic_year_id')->label('Tahun ajaran')

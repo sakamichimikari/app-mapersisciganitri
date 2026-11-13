@@ -68,9 +68,9 @@ class ChangeRequestResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['student', 'guardian']))
             ->columns([
-                TextColumn::make('created_at')->label('Diajukan')->date('j M Y')->sortable(),
+                TextColumn::make('created_at')->label('Diajukan')->date('j M Y')->sortable()->visibleFrom('md'),
                 TextColumn::make('student.name')->label('Siswa')->searchable(),
-                TextColumn::make('guardian.name')->label('Diajukan oleh')->placeholder('-'),
+                TextColumn::make('guardian.name')->label('Diajukan oleh')->placeholder('-')->visibleFrom('md'),
                 TextColumn::make('fields')->label('Data yang diubah')
                     ->state(fn (ChangeRequest $record) => collect(array_keys($record->payload))->map(fn ($k) => ChangeRequest::ALLOWED[$k] ?? $k)->implode(', '))
                     ->limit(50),

@@ -101,7 +101,7 @@
                 </ol>
 
                 @if ($canEdit)
-                    <div class="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-gray-200 bg-white/95 px-6 py-3 backdrop-blur dark:border-white/10 dark:bg-gray-900/95">
+                    <div class="sekolah-sticky-actions sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-gray-200 bg-white/95 px-6 py-3 backdrop-blur dark:border-white/10 dark:bg-gray-900/95">
                         <x-filament::button wire:click="save" size="lg" class="w-full sm:w-auto" icon="heroicon-o-check">
                             Simpan absensi
                         </x-filament::button>

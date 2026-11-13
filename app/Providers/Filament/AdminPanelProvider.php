@@ -6,6 +6,7 @@ use App\Auth\Mfa\SchoolEmailAuthentication;
 use App\Filament\Account\ConfirmIdentity;
 use App\Filament\Account\DevicesAndSessions;
 use App\Filament\Auth\Login;
+use App\Filament\Pages\Dashboard;
 use App\Http\Middleware\EnsureSuperAdminHasAppAuthentication;
 use App\Models\SchoolProfile;
 use App\Notifications\Auth\EmailOtpCode;
@@ -17,11 +18,10 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -54,6 +54,10 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::hex('#b3261e'), // merah sekolah, sama dengan website publik
             ])
             ->font('Lexend Variable', provider: LocalFontProvider::class) // dibundel di tema, tanpa request ke luar
+            // Rasa aplikasi di HP: pindah halaman tanpa muat ulang, bisa dipasang (PWA), tab bar bawah.
+            ->spa()
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.pwa-head'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.mobile-tabbar'))
             ->navigationGroups(['Akademik', 'Website', 'Kotak masuk', 'Sistem'])
             ->brandName(fn (): string => SchoolProfile::current()->short_name ?: config('app.name'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
@@ -70,9 +74,7 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn (): string => DevicesAndSessions::getUrl()),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
+            ->widgets([])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

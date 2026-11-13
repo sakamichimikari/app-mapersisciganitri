@@ -124,7 +124,7 @@ class PostResource extends Resource
                         'Terjadwal' => 'warning',
                         default => 'gray',
                     }),
-                TextColumn::make('published_at')->label('Tanggal')->date('j M Y')->sortable(),
+                TextColumn::make('published_at')->label('Tanggal')->date('j M Y')->sortable()->visibleFrom('md'),
                 TextColumn::make('author.name')->label('Penulis')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([

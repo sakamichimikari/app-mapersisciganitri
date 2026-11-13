@@ -112,7 +112,7 @@
                     </table>
                 </div>
 
-                <div class="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-gray-200 bg-white/95 px-6 py-3 backdrop-blur dark:border-white/10 dark:bg-gray-900/95">
+                <div class="sekolah-sticky-actions sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-gray-200 bg-white/95 px-6 py-3 backdrop-blur dark:border-white/10 dark:bg-gray-900/95">
                     <x-filament::button wire:click="save" icon="heroicon-o-check" class="w-full sm:w-auto">Simpan nilai</x-filament::button>
                 </div>
             </x-filament::section>

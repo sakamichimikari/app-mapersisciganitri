@@ -18,7 +18,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -52,6 +52,10 @@ class OrtuPanelProvider extends PanelProvider
                 'primary' => Color::hex('#b3261e'), // merah sekolah, sama dengan website publik
             ])
             ->font('Lexend Variable', provider: LocalFontProvider::class) // dibundel di tema, tanpa request ke luar
+            // Rasa aplikasi di HP: pindah halaman tanpa muat ulang, bisa dipasang (PWA), tab bar bawah.
+            ->spa()
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.pwa-head'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.mobile-tabbar'))
             ->discoverResources(in: app_path('Filament/Ortu/Resources'), for: 'App\Filament\Ortu\Resources')
             ->discoverPages(in: app_path('Filament/Ortu/Pages'), for: 'App\Filament\Ortu\Pages')
             ->pages([
@@ -66,9 +70,7 @@ class OrtuPanelProvider extends PanelProvider
                     ->url(fn (): string => DevicesAndSessions::getUrl()),
             ])
             ->discoverWidgets(in: app_path('Filament/Ortu/Widgets'), for: 'App\Filament\Ortu\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
+            ->widgets([])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

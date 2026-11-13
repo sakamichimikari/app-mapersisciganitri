@@ -3,3 +3,92 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+
+/*
+ * Tampilan HP "rasa aplikasi" (arahan user, 14 Nov 2026): tab bar bawah, header ringkas,
+ * kartu membulat, tombol aksi menempel di atas tab bar. Desktop tidak berubah.
+ */
+
+:root {
+    --sekolah-tabbar-height: 4rem;
+}
+
+.sekolah-tabbar {
+    @apply fixed inset-x-0 bottom-0 z-20 flex items-stretch border-t border-gray-200 bg-white/95 backdrop-blur dark:border-white/10 dark:bg-gray-900/95;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -6px 20px -12px rgb(0 0 0 / 0.18);
+}
+
+.sekolah-tabbar__item {
+    @apply flex flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400;
+    min-height: var(--sekolah-tabbar-height);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.sekolah-tabbar__icon {
+    @apply h-7 w-14 rounded-full px-4 py-1 transition-colors;
+}
+
+.sekolah-tabbar__item.is-active {
+    @apply text-primary-700 dark:text-primary-400;
+}
+
+.sekolah-tabbar__item.is-active .sekolah-tabbar__icon {
+    @apply bg-primary-50 dark:bg-primary-500/15;
+}
+
+.sekolah-tabbar__item:active .sekolah-tabbar__icon {
+    @apply bg-gray-100 dark:bg-white/10;
+}
+
+@media (max-width: 1023px) {
+    /* Ruang untuk tab bar. */
+    .fi-body {
+        padding-bottom: calc(var(--sekolah-tabbar-height) + env(safe-area-inset-bottom));
+    }
+
+    /* Header aplikasi yang ringkas. */
+    .fi-topbar {
+        @apply shadow-none;
+    }
+
+    .fi-breadcrumbs {
+        @apply hidden;
+    }
+
+    .fi-header {
+        @apply gap-3;
+    }
+
+    .fi-header-heading {
+        @apply text-xl leading-7;
+    }
+
+    .fi-header-subheading {
+        @apply text-sm;
+    }
+
+    /* Kartu yang membulat seperti aplikasi, padding pas untuk jempol. */
+    .fi-section {
+        @apply rounded-2xl;
+    }
+
+    .fi-btn {
+        @apply min-h-11;
+    }
+
+    .fi-input-wrp {
+        @apply min-h-11;
+    }
+
+    /* Bilah tombol simpan menempel tepat di atas tab bar. */
+    .sekolah-sticky-actions {
+        bottom: calc(var(--sekolah-tabbar-height) + env(safe-area-inset-bottom)) !important;
+    }
+}
+
+@media (min-width: 1024px) {
+    .sekolah-tabbar {
+        @apply hidden;
+    }
+}

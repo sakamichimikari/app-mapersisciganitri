@@ -141,9 +141,9 @@ class StudentResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with('classrooms.academicYear'))
             ->columns([
                 TextColumn::make('name')->label('Nama')->searchable()->sortable()->weight('medium'),
-                TextColumn::make('nisn')->label('NISN')->searchable()->placeholder('-'),
+                TextColumn::make('nisn')->label('NISN')->searchable()->placeholder('-')->visibleFrom('md'),
                 TextColumn::make('classroom')->label('Kelas')->state(fn (Student $record) => $record->classrooms->first(fn (Classroom $c) => $c->academicYear?->is_active)?->name)->placeholder('-'),
-                TextColumn::make('gender')->label('L/P'),
+                TextColumn::make('gender')->label('L/P')->visibleFrom('md'),
                 TextColumn::make('status')->label('Status')->badge()
                     ->formatStateUsing(fn (string $state) => Student::STATUSES[$state] ?? $state)
                     ->color(fn (string $state) => $state === 'aktif' ? 'success' : 'gray'),
