@@ -42,6 +42,10 @@ php artisan db:seed
 
 Password semua akun demo: `password`.
 
+Data akademik contoh (fiktif): tahun ajaran 2026/2027, kelas 1A–6A masing-masing 8 siswa. `wali.kelas@sdn110.test` adalah wali kelas **4A**, `guru.mapel@sdn110.test` mengajar **PJOK** di 4A–6A, dan `ortu@sdn110.test` adalah orang tua salah satu siswa 4A.
+
+**Di HP**: buka `http://<IP-komputer>:8000/admin` (jalankan `php artisan serve --host=0.0.0.0`), lalu menu browser → "Tambahkan ke layar utama" agar tampil seperti aplikasi.
+
 **Login meminta kode OTP email.** Di lokal email tidak terkirim, jadi kodenya dibaca dari `storage/logs/laravel.log` (cari "Gunakan kode berikut" di email terakhir). Aturannya sama dengan produksi: kode berlaku 5 menit, kode hangus setelah 5 kali salah, kirim ulang hanya setiap 60 detik (maks 5 kode per jam), dan 10 kegagalan berturut-turut mengunci akun selama 15 menit.
 
 **Ingat perangkat.** Di layar kode, centang "Ingat perangkat ini" supaya login berikutnya di browser yang sama tidak meminta kode (guru 7 hari, ortu 30 hari, Super Admin tidak bisa). Daftar dan pencabutannya ada di menu akun (ikon profil, kanan atas) → **Perangkat & sesi**.

@@ -58,6 +58,21 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
 - Panel memakai warna merah sekolah dan font Lexend lokal; widget info Filament dihapus.
 - Test: `PublicSiteTest`, `CmsTest`, total 96 test.
 
+- **Akademik (Fase 3)**:
+  - 3a Data induk: tahun ajaran (+semester), mapel, kelas/rombel, penugasan mengajar, siswa & wali (NIK/KK terenkripsi + blind index `BLIND_INDEX_KEY`, URL ULID). Pembatasan data: wali kelas → kelasnya, guru mapel → kelas yang diajar, ortu → anaknya, selain itu 404. Lihat NIK utuh: izin khusus + konfirmasi identitas + audit.
+  - 3b Impor siswa dari Excel Dapodik/templat dengan pratinjau (maks 5 MB/2000 baris, file privat dihapus).
+  - 3c Absensi harian untuk HP (default Hadir, koreksi guru maks H+3) + rekap bulanan.
+  - 3d Input nilai per penilaian + rilis ke orang tua.
+  - 3e Undangan portal ortu (kode dicetak + tautan email, maks 200 email/hari), aktivasi (kode → OTP → password), portal ortu (anak saya, kehadiran, nilai yang dirilis).
+  - 3f Pengajuan perubahan data ortu → verifikasi wali kelas → persetujuan operator; ekspor untuk Dapodik.
+- **Tampilan HP rasa aplikasi**: tab bar bawah per role, mode SPA, PWA bisa dipasang (tanpa cache), beranda staf berisi ubin aksi cepat.
+- Test akademik, impor, absensi, nilai, portal ortu, pengajuan: total 143 test.
+
+### Diperbaiki (Fase 3)
+- `SudoMode::guard` kini memeriksa juga saat modal dibuka (isi modal sensitif sebelumnya bisa tampil tanpa konfirmasi).
+- Parameter closure Filament harus bernama `$query` (filter Agenda & tabel Siswa sebelumnya error 500).
+- Kolom tanggal absensi disimpan `Y-m-d` (cast `date` membuat data tak terbaca di SQLite).
+
 ### Diubah
 - Locale aplikasi `id` (Faker `id_ID`) dan `APP_NAME="SDN 110 Pasirkaliki Komarabudi"` di `.env.example`.
 
