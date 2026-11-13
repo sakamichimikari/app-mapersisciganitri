@@ -30,9 +30,13 @@ class Document extends Model
         'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     ];
 
+    /** Ekstensi yang boleh dipakai untuk nama file unduhan. */
+    public const EXTENSIONS = ['pdf', 'docx', 'xlsx', 'pptx'];
+
     protected $guarded = ['id'];
 
-    protected array $publicFiles = ['file'];
+    /** File unggahan yang ikut dihapus dari server (SEC-24). */
+    protected array $publicFiles = ['file' => 'dokumen'];
 
     protected array $auditExclude = ['download_count'];
 
@@ -52,9 +56,20 @@ class Document extends Model
         return self::CATEGORIES[$this->category] ?? ucfirst((string) $this->category);
     }
 
+    /**
+     * Ekstensi dari file yang DISIMPAN server (ditebak dari isi file saat unggah), bukan dari nama
+     * asli kiriman pengunggah, dan hanya dari daftar putih (SEC-21: cegah formulir.hta/.bat).
+     */
+    public function safeExtension(): ?string
+    {
+        $ext = strtolower(pathinfo((string) $this->file, PATHINFO_EXTENSION));
+
+        return in_array($ext, self::EXTENSIONS, true) ? $ext : null;
+    }
+
     public function extension(): string
     {
-        return strtoupper(pathinfo($this->original_name ?: $this->file, PATHINFO_EXTENSION));
+        return strtoupper($this->safeExtension() ?? '');
     }
 
     public function sizeLabel(): ?string
@@ -73,8 +88,6 @@ class Document extends Model
     /** Nama file saat diunduh: dari judul (bukan nama asli dari komputer pengunggah). */
     public function downloadName(): string
     {
-        $ext = strtolower(pathinfo($this->original_name ?: $this->file, PATHINFO_EXTENSION));
-
-        return str($this->title)->slug().($ext ? ".{$ext}" : '');
+        return (str($this->title)->slug()->value() ?: 'dokumen').'.'.$this->safeExtension();
     }
 }

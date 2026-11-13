@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Audit\Auditable;
+use App\Models\Concerns\DeletesPublicFiles;
 use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Staff extends Model
 {
-    use Auditable, HasSlug;
+    use Auditable, DeletesPublicFiles, HasSlug;
 
     public const GROUPS = [
         'pimpinan' => 'Pimpinan',
@@ -27,6 +28,9 @@ class Staff extends Model
     protected string $slugSource = 'name';
 
     protected $guarded = ['id'];
+
+    /** File unggahan yang ikut dihapus dari server (SEC-24). */
+    protected array $publicFiles = ['photo' => 'guru'];
 
     protected function casts(): array
     {

@@ -16,11 +16,15 @@ class Extracurricular extends Model
 
     protected $guarded = ['id'];
 
+    /** File unggahan yang ikut dihapus dari server (SEC-24). */
+    protected array $publicFiles = ['image' => 'ekskul'];
+
+    /** Lampiran gambar di editor teks yang ikut dihapus dari server (SEC-24). */
+    protected array $publicHtmlFiles = ['description' => 'ekskul/lampiran'];
+
     protected string $slugSource = 'name';
 
     protected array $htmlFields = ['description'];
-
-    protected array $publicFiles = ['image'];
 
     protected function casts(): array
     {

@@ -26,6 +26,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use UnitEnum;
 
@@ -67,6 +68,12 @@ class DocumentResource extends Resource
                             ->maxSize(10240)
                             ->storeFileNamesIn('original_name')
                             ->getUploadedFileNameForStorageUsing(fn ($file): string => Str::random(32).'.'.$file->guessExtension())
+                            // Ekstensi ditebak server dari isi file, harus masuk daftar putih (SEC-21).
+                            ->rule(fn () => function (string $attribute, $value, \Closure $fail): void {
+                                if ($value instanceof UploadedFile && ! in_array($value->guessExtension(), Document::EXTENSIONS, true)) {
+                                    $fail('Jenis file tidak dikenali. Gunakan PDF, Word (.docx), Excel (.xlsx), atau PowerPoint (.pptx).');
+                                }
+                            })
                             ->helperText('PDF, Word, Excel, atau PowerPoint, maks. 10 MB. Dokumen ini bisa diunduh siapa saja, jadi jangan unggah file berisi data pribadi siswa atau orang tua.'),
                     ]),
                 ])->columnSpan(['lg' => 2]),

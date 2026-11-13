@@ -24,7 +24,8 @@ class Achievement extends Model
 
     protected $guarded = ['id'];
 
-    protected array $publicFiles = ['image'];
+    /** File unggahan yang ikut dihapus dari server (SEC-24). */
+    protected array $publicFiles = ['image' => 'prestasi'];
 
     protected function casts(): array
     {

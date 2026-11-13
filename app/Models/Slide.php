@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Audit\Auditable;
+use App\Models\Concerns\DeletesPublicFiles;
 use App\Support\SafeUrl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -11,9 +12,12 @@ use Illuminate\Database\Eloquent\Model;
 /** Gambar besar di beranda (hero / carousel). */
 class Slide extends Model
 {
-    use Auditable;
+    use Auditable, DeletesPublicFiles;
 
     protected $guarded = ['id'];
+
+    /** File unggahan yang ikut dihapus dari server (SEC-24). */
+    protected array $publicFiles = ['image' => 'beranda'];
 
     protected function casts(): array
     {

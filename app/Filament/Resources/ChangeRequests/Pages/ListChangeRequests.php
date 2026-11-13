@@ -6,13 +6,12 @@ use App\Audit\AuditLogger;
 use App\Auth\SudoMode;
 use App\Filament\Resources\ChangeRequests\ChangeRequestResource;
 use App\Models\ChangeRequest;
+use App\Support\SpreadsheetExport;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
-use OpenSpout\Common\Entity\Row;
-use OpenSpout\Writer\XLSX\Writer;
 
 class ListChangeRequests extends ListRecords
 {
@@ -47,23 +46,19 @@ class ListChangeRequests extends ListRecords
                         ChangeRequest::whereKey($requests->pluck('id'))->update(['exported_at' => now()]);
                         app(AuditLogger::class)->record('change_request.exported', null, ['jumlah' => $requests->count()]);
 
-                        return response()->streamDownload(function () use ($requests): void {
-                            $writer = new Writer;
-                            $writer->openToFile('php://output');
-                            $writer->addRow(Row::fromValues(['Nama siswa', 'NISN', 'Data', 'Sebelumnya', 'Menjadi', 'Disetujui']));
-                            foreach ($requests as $request) {
-                                foreach ($request->payload as $key => $change) {
-                                    // Cegah formula injection di Excel (08 C13).
-                                    $safe = fn ($v) => is_string($v) && preg_match('/^[=+\-@]/', $v) ? "'".$v : $v;
-                                    $writer->addRow(Row::fromValues([
-                                        $request->student->name, $request->student->nisn,
-                                        ChangeRequest::ALLOWED[$key] ?? $key, $safe($change['lama']), $safe($change['baru']),
-                                        $request->reviewed_at?->format('Y-m-d'),
-                                    ]));
-                                }
+                        $rows = [['Nama siswa', 'NISN', 'Data', 'Sebelumnya', 'Menjadi', 'Disetujui']];
+                        foreach ($requests as $request) {
+                            foreach ($request->payload as $key => $change) {
+                                $rows[] = [
+                                    $request->student->name, $request->student->nisn,
+                                    ChangeRequest::ALLOWED[$key] ?? $key, $change['lama'], $change['baru'],
+                                    $request->reviewed_at?->format('Y-m-d'),
+                                ];
                             }
-                            $writer->close();
-                        }, 'perubahan-untuk-dapodik-'.now()->format('Ymd').'.xlsx');
+                        }
+
+                        // Semua sel lewat SpreadsheetExport (formula injection, 08 C13 / SEC-22).
+                        return SpreadsheetExport::download('perubahan-untuk-dapodik-'.now()->format('Ymd').'.xlsx', $rows);
                     }),
             ),
         ];

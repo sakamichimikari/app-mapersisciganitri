@@ -1,0 +1,18 @@
+# File unggahan publik (/storage/...) — SEC-36. Berlaku di Apache/LiteSpeed (cPanel).
+# Tidak ada daftar isi folder dan tidak ada eksekusi skrip.
+Options -Indexes -ExecCGI
+
+<FilesMatch "(?i)\.(php\d?|phtml|phar|pht|shtml|cgi|pl|py|sh|asp|aspx|jsp|htaccess|html?|svg|js)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+</IfModule>
+
+# Dokumen hanya boleh diunduh lewat /unduhan/{judul} (cek status terbit, nama file aman,
+# Content-Disposition attachment). Akses langsung ke file mentahnya ditutup.
+<If "%{REQUEST_URI} =~ m#/storage/dokumen/#">
+    Require all denied
+</If>

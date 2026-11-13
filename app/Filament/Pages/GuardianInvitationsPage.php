@@ -6,6 +6,7 @@ use App\Academic\GuardianInvitations;
 use App\Models\Classroom;
 use App\Models\Guardian;
 use App\Models\Invitation;
+use App\Support\SpreadsheetExport;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -14,8 +15,6 @@ use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
-use OpenSpout\Common\Entity\Row;
-use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
 
@@ -134,16 +133,12 @@ class GuardianInvitationsPage extends Page
         Notification::make()->title("{$created->count()} undangan dibuat")->body('Email akan dikirim bertahap. Serahkan daftar kode yang terunduh kepada wali kelas.')->success()->send();
         $classroom = Classroom::find($this->classroomId)?->name ?? 'kelas';
 
-        return response()->streamDownload(function () use ($created, $classroom): void {
-            $writer = new Writer;
-            $writer->openToFile('php://output');
-            $writer->addRow(Row::fromValues(["Kode undangan Portal Orang Tua, Kelas {$classroom}"]));
-            $writer->addRow(Row::fromValues(['RAHASIA: serahkan langsung kepada orang tua/wali yang bersangkutan.']));
-            $writer->addRow(Row::fromValues(['Nama siswa', 'Nama orang tua/wali', 'Kode undangan', 'Berlaku sampai']));
-            foreach ($created as $row) {
-                $writer->addRow(Row::fromValues($row));
-            }
-            $writer->close();
-        }, "kode-undangan-{$classroom}.xlsx");
+        // Lewat SpreadsheetExport: nama wali berasal dari input (bisa diawali "="), SEC-22.
+        return SpreadsheetExport::download('kode-undangan-'.SpreadsheetExport::filenamePart($classroom).'.xlsx', [
+            ["Kode undangan Portal Orang Tua, Kelas {$classroom}"],
+            ['RAHASIA: serahkan langsung kepada orang tua/wali yang bersangkutan.'],
+            ['Nama siswa', 'Nama orang tua/wali', 'Kode undangan', 'Berlaku sampai'],
+            ...$created->all(),
+        ]);
     }
 }

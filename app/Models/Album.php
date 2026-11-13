@@ -15,7 +15,8 @@ class Album extends Model
 
     protected $guarded = ['id'];
 
-    protected array $publicFiles = ['photos'];
+    /** File unggahan yang ikut dihapus dari server (SEC-24). */
+    protected array $publicFiles = ['photos' => 'galeri'];
 
     protected function casts(): array
     {

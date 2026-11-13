@@ -8,10 +8,17 @@ use App\Models\Event;
 use App\Models\Page;
 use App\Models\Post;
 use Illuminate\Http\Response;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
 /** sitemap.xml untuk mesin pencari (docs 04 §2). Hanya konten publik. */
-class SitemapController extends Controller
+class SitemapController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [new Middleware('throttle:30,1')]; // SEC-47
+    }
+
     public function __invoke(): Response
     {
         $urls = collect([

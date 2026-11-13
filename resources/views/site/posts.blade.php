@@ -11,7 +11,7 @@
             @endif
             <form method="get" role="search" class="flex w-full gap-2 sm:w-72">
                 <label for="cari" class="sr-only">Cari berita</label>
-                <input id="cari" name="cari" type="search" value="{{ request('cari') }}" placeholder="Cari judul berita"
+                <input id="cari" name="cari" type="search" value="{{ $term }}" placeholder="Cari judul berita"
                        class="min-h-11 w-full rounded-md border border-tinta/20 bg-white px-3 placeholder:text-tinta-pudar/70 focus:border-garis focus:outline-none">
                 <button class="min-h-11 rounded-md bg-tinta px-4 font-medium text-white hover:bg-tinta/90">Cari</button>
             </form>
@@ -21,8 +21,8 @@
     <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         @if ($posts->isEmpty())
             <p class="text-tinta-pudar">
-                @if (request('cari'))
-                    Tidak ditemukan berita dengan kata kunci "{{ request('cari') }}".
+                @if ($term !== '')
+                    Tidak ditemukan berita dengan kata kunci "{{ $term }}".
                 @else
                     Belum ada berita pada kategori ini.
                 @endif

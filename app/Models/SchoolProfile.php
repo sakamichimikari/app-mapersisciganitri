@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Audit\Auditable;
+use App\Models\Concerns\DeletesPublicFiles;
 use App\Models\Concerns\SanitizesHtml;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -10,11 +11,17 @@ use Illuminate\Support\Facades\Cache;
 /** Profil sekolah (satu baris). Dibaca website lewat `SchoolProfile::current()` (di-cache). */
 class SchoolProfile extends Model
 {
-    use Auditable, SanitizesHtml;
+    use Auditable, DeletesPublicFiles, SanitizesHtml;
 
     public const CACHE_KEY = 'school_profile';
 
     protected $guarded = ['id'];
+
+    /** File unggahan yang ikut dihapus dari server (SEC-24). */
+    protected array $publicFiles = ['logo' => 'sekolah', 'headmaster_photo' => 'sekolah'];
+
+    /** Lampiran gambar di editor teks yang ikut dihapus dari server (SEC-24). */
+    protected array $publicHtmlFiles = ['mission' => 'sekolah', 'history' => 'sekolah'];
 
     protected array $htmlFields = ['mission', 'history'];
 

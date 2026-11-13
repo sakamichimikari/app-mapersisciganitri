@@ -5,7 +5,7 @@
         <nav aria-label="Saring berdasarkan tingkat" class="mb-8">
             <ul class="flex flex-wrap gap-2 text-sm">
                 @foreach (['' => 'Semua Tingkat'] + \App\Models\Achievement::LEVELS as $key => $label)
-                    @php $active = (string) request('tingkat') === (string) $key; @endphp
+                    @php $active = $level === (string) $key; @endphp
                     <li>
                         <a href="{{ $key ? route('prestasi.index', ['tingkat' => $key]) : route('prestasi.index') }}"
                            @class([

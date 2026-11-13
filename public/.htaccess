@@ -1,3 +1,6 @@
+# Tanpa daftar isi folder, terlepas dari modul yang aktif (SEC-36).
+Options -Indexes
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

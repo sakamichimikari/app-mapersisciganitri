@@ -25,6 +25,12 @@ final class SpreadsheetExport
         }, $filename, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
     }
 
+    /** Bagian nama file yang aman (huruf besar dipertahankan, mis. "4A"); "/" dsb. jadi "-". */
+    public static function filenamePart(string $value): string
+    {
+        return trim(preg_replace('/[^A-Za-z0-9_-]+/', '-', $value), '-') ?: 'data';
+    }
+
     public static function safe(mixed $value): mixed
     {
         if (is_string($value) && $value !== '' && preg_match('/^[=+\-@\t\r]/', $value)) {

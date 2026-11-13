@@ -118,7 +118,7 @@ class AttendanceRecap extends Page
             $rows[] = [$i + 1, $row['name'], $row['nisn'], ...array_values($row['counts']), $row['total'], $row['rate']];
         }
 
-        return SpreadsheetExport::download("rekap-absensi-{$classroom->name}-{$month}.xlsx", $rows);
+        return SpreadsheetExport::download('rekap-absensi-'.SpreadsheetExport::filenamePart($classroom->name)."-{$month}.xlsx", $rows);
     }
 
     private function normalizedMonth(): string

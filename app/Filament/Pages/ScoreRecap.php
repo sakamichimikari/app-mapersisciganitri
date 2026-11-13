@@ -153,7 +153,7 @@ class ScoreRecap extends Page
 
         $slug = str($semester->label)->slug();
 
-        return SpreadsheetExport::download("rekap-nilai-{$classroom->name}-{$slug}.xlsx", $rows);
+        return SpreadsheetExport::download('rekap-nilai-'.SpreadsheetExport::filenamePart($classroom->name)."-{$slug}.xlsx", $rows);
     }
 
     private function user(): User

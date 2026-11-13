@@ -3,15 +3,19 @@
 namespace App\Models;
 
 use App\Audit\Auditable;
+use App\Models\Concerns\DeletesPublicFiles;
 use App\Models\Concerns\SanitizesHtml;
 use Illuminate\Database\Eloquent\Model;
 
 /** Info SPMB per tahun ajaran (docs 01 §3.4: info + tautan ke portal resmi, tanpa pendaftaran). */
 class SpmbInfo extends Model
 {
-    use Auditable, SanitizesHtml;
+    use Auditable, DeletesPublicFiles, SanitizesHtml;
 
     protected $guarded = ['id'];
+
+    /** Lampiran gambar di editor teks yang ikut dihapus dari server (SEC-24). */
+    protected array $publicHtmlFiles = ['requirements' => 'spmb'];
 
     protected array $htmlFields = ['requirements'];
 

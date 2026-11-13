@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Audit\Auditable;
+use App\Models\Concerns\DeletesPublicFiles;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\SanitizesHtml;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,9 +14,15 @@ use Illuminate\Support\Str;
 /** Berita. Tampil di website bila `is_published` dan `published_at` sudah lewat (bisa dijadwalkan). */
 class Post extends Model
 {
-    use Auditable, HasSlug, SanitizesHtml;
+    use Auditable, DeletesPublicFiles, HasSlug, SanitizesHtml;
 
     protected $guarded = ['id'];
+
+    /** File unggahan yang ikut dihapus dari server (SEC-24). */
+    protected array $publicFiles = ['cover_image' => 'berita'];
+
+    /** Lampiran gambar di editor teks yang ikut dihapus dari server (SEC-24). */
+    protected array $publicHtmlFiles = ['body' => 'berita/lampiran'];
 
     protected array $htmlFields = ['body'];
 

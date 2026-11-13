@@ -216,7 +216,7 @@ class StudentImport
             return $key === 'birth_date' ? Carbon::instance($value)->toDateString() : $value->format('Y-m-d');
         }
 
-        $value = is_string($value) ? trim($value) : $value;
+        $value = is_string($value) ? self::stripFormula(trim($value)) : $value;
 
         if ($value === '' || $value === null) {
             return null;
@@ -233,6 +233,19 @@ class StudentImport
             'name', 'mother_name', 'father_name' => Str::of((string) $value)->squish()->title()->value(),
             default => (string) $value,
         };
+    }
+
+    /**
+     * Teks berawalan karakter formula (= @, atau + - yang bukan angka/telepon) dibuang awalannya,
+     * supaya tidak tersimpan lalu ikut tereksekusi saat diekspor/dibuka di Excel (SEC-22, 08 C13).
+     */
+    public static function stripFormula(string $value): string
+    {
+        while ($value !== '' && (preg_match('/^[=@\t\r]/', $value) || preg_match('/^[+\-](?![\d\s().]*$)/', $value))) {
+            $value = ltrim(substr($value, 1));
+        }
+
+        return $value;
     }
 
     private function parseDate(string $value): ?string
