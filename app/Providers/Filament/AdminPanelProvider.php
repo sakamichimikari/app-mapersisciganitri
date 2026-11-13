@@ -21,7 +21,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
+use Filament\FontProviders\LocalFontProvider;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -51,8 +51,9 @@ class AdminPanelProvider extends PanelProvider
                     ->codeNotification(EmailOtpCode::class),
             ])
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::hex('#b3261e'), // merah sekolah, sama dengan website publik
             ])
+            ->font('Lexend Variable', provider: LocalFontProvider::class) // dibundel di tema, tanpa request ke luar
             ->navigationGroups(['Website', 'Kotak masuk', 'Sistem'])
             ->brandName(fn (): string => SchoolProfile::current()->short_name ?: config('app.name'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
@@ -71,7 +72,6 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
-                FilamentInfoWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,
