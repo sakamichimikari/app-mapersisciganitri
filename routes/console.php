@@ -2,6 +2,7 @@
 
 use App\Academic\GuardianInvitations;
 use App\Models\AuditLog;
+use App\Models\ChangeRequest;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
 
@@ -35,6 +36,17 @@ Schedule::call(function (): void {
         ->filter(fn (string $file) => $disk->lastModified($file) < now()->subDay()->getTimestamp())
         ->each(fn (string $file) => $disk->delete($file));
 })->name('bersihkan-file-impor')->daily()->at('02:50');
+
+// Lampiran pengajuan (mis. foto KK) dihapus 30 hari setelah pengajuan diputuskan (05 §5, 08 §5).
+Schedule::call(function (): void {
+    ChangeRequest::whereIn('status', ['disetujui', 'ditolak'])
+        ->whereNotNull('attachment')
+        ->where('reviewed_at', '<', now()->subDays(30))
+        ->each(function (ChangeRequest $request): void {
+            Storage::disk('local')->delete($request->attachment);
+            $request->update(['attachment' => null]);
+        });
+})->name('hapus-lampiran-pengajuan')->daily()->at('02:55');
 
 // Bersihkan token reset password yang kedaluwarsa.
 Schedule::command('auth:clear-resets')->daily()->at('02:40');

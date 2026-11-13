@@ -75,6 +75,8 @@ class AuditLog extends Model
             'guardian.portal_revoked' => 'Akses portal wali dicabut',
             'student.imported' => 'Impor data siswa',
             'guardian.activated' => 'Akun portal orang tua diaktifkan',
+            'change_request.approved' => 'Pengajuan perubahan data disetujui',
+            'change_request.exported' => 'Ekspor perubahan untuk Dapodik',
         ];
     }
 

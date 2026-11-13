@@ -55,8 +55,9 @@ final class Roles
                 'Update:SchoolProfile', // mis. memperbarui kata sambutan
                 'ViewAll:Student',      // melihat seluruh siswa, bukan hanya satu kelas
                 'ViewAny:Attendance',   // rekap absensi semua kelas
+                'ViewAny:ChangeRequest', 'View:ChangeRequest',
             ],
-            self::WALI_KELAS => [...$teacher, 'Record:Attendance', 'ViewAny:Attendance', 'Manage:Assessment'],
+            self::WALI_KELAS => [...$teacher, 'Record:Attendance', 'ViewAny:Attendance', 'Manage:Assessment', 'ViewAny:ChangeRequest', 'View:ChangeRequest', 'Verify:ChangeRequest'],
             self::GURU_MAPEL => [...$teacher, 'Manage:Assessment'],
             self::ADMIN_KONTEN => [
                 ...$grant($crud, $content),
