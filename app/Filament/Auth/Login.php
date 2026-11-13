@@ -3,16 +3,24 @@
 namespace App\Filament\Auth;
 
 use App\Auth\LoginLockout;
+use App\Auth\Mfa\TrustedDeviceAwareChallenge;
+use App\Auth\TrustedDevices;
 use App\Models\User;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
+use Filament\Auth\MultiFactor\MultiFactorChallenge;
 use Filament\Auth\Pages\Login as BaseLogin;
+use Filament\Forms\Components\Checkbox;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Schema;
+use Filament\Support\Components\Attributes\Unexposed;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Halaman login kedua panel. Menambah kunci akun/IP (docs 06 §2) di atas alur bawaan
- * Filament. Semua kegagalan (password, OTP email, TOTP, kode pemulihan) lewat sini
- * sebagai ValidationException, jadi dihitung di satu tempat.
+ * Halaman login kedua panel, di atas alur bawaan Filament (docs 06 §2, 05 §1a):
+ * - kunci akun/IP: semua kegagalan (password, OTP email, TOTP, kode pemulihan) muncul
+ *   sebagai ValidationException, jadi dihitung di satu tempat;
+ * - "Ingat perangkat ini": tantangan MFA dilewati di perangkat yang diingat.
  */
 class Login extends BaseLogin
 {
@@ -36,6 +44,10 @@ class Login extends BaseLogin
             return null;
         }
 
+        // Benar hanya jika panggilan ini adalah pengiriman kode MFA (bukan langkah password).
+        $isAnsweringChallenge = filled($this->userUndertakingMultiFactorAuthentication);
+        $rememberDevice = (bool) Arr::get($this->data, 'multiFactor.rememberDevice', false);
+
         try {
             $response = parent::authenticate();
         } catch (ValidationException $exception) {
@@ -46,9 +58,47 @@ class Login extends BaseLogin
 
         if ($response !== null && $user !== null) {
             $lockout->recordSuccess($user);
+
+            if ($isAnsweringChallenge && $rememberDevice) {
+                app(TrustedDevices::class)->trust($user, request());
+            }
         }
 
         return $response;
+    }
+
+    protected function getMultiFactorChallenge(): MultiFactorChallenge
+    {
+        return TrustedDeviceAwareChallenge::make();
+    }
+
+    #[Unexposed]
+    public function defaultMultiFactorChallengeForm(Schema $schema): Schema
+    {
+        return $schema
+            ->components(function (): array {
+                $user = $this->getUserUndertakingMultiFactorAuthentication();
+
+                if (! $user) {
+                    return [];
+                }
+
+                $components = [
+                    ...Arr::wrap($this->getMultiFactorProviderFormComponent()),
+                    ...$this->getMultiFactorChallenge()->getChallengeFormComponents($user),
+                ];
+
+                $days = $user instanceof User ? app(TrustedDevices::class)->durationDaysFor($user) : 0;
+
+                if ($days > 0) {
+                    $components[] = Checkbox::make('rememberDevice')
+                        ->label("Ingat perangkat ini selama {$days} hari")
+                        ->helperText('Jangan dicentang di komputer bersama, seperti di lab atau warnet.');
+                }
+
+                return $components;
+            })
+            ->statePath('data.multiFactor');
     }
 
     private function notifyLocked(int $minutes): void

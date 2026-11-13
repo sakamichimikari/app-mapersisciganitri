@@ -27,7 +27,10 @@ Laravel 12 monolith + Filament v4. Frontend and backend are one app; there is no
   - `App\Filament\Auth\Login` (both panels) + `App\Auth\LoginLockout`: 10 consecutive failures (password or any MFA code) lock the account 15 min (`users.locked_until`, owner emailed); 10 failures per IP block the IP 15 min.
   - `App\Http\Middleware\EnsureSuperAdminHasAppAuthentication`: Super Admin must set up TOTP (redirected to profile). `User::hasEmailAuthentication()` turns email OTP off for a Super Admin who has TOTP, so they cannot fall back to email.
   - Tests: `tests/Feature/Auth/*` (built-in behaviour we rely on is locked in `MultiFactorAuthenticationTest`).
-  - Still to build: trusted devices, sudo mode.
+  - Trusted devices ("Ingat perangkat ini"): `App\Auth\TrustedDevices` + `TrustedDeviceAwareChallenge` (used only by our Login). Staff 7 days, parents 30, Super Admin never; duration is re-evaluated from the user's *current* role. Random token in an HttpOnly cookie, only its SHA-256 in `trusted_devices`. Password change revokes all devices (`User::booted`).
+  - Page `App\Filament\Account\DevicesAndSessions` ("Perangkat & sesi", user menu, both panels): lists sessions (from the `sessions` table; session IDs are never sent to the browser, only their hash) and remembered devices, with revoke actions.
+  - Still to build: sudo mode.
+- **Panel theme**: both panels share `resources/css/filament/sekolah/theme.css` (Tailwind v4, compiled by Vite). Custom Blade views under `resources/views/filament/**` and classes in `app/Filament/**` are scanned. Run `npm run build` after changing them.
 - Planned: business logic in `app/Actions`.
 
 ## Constraints that shape the code

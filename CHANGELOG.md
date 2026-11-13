@@ -34,6 +34,11 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
   - `EnsureSuperAdminHasAppAuthentication`: Super Admin tanpa TOTP diarahkan ke Profil sampai memasangnya; setelah TOTP aktif, Super Admin tidak bisa lagi memakai OTP email.
   - `tests/Feature/Auth/LoginSecurityTest.php` + test tambahan, total 35 test.
 
+- **Ingat perangkat (6c)**: centang "Ingat perangkat ini selama N hari" di layar kode verifikasi (guru/staf 7 hari, ortu 30 hari, tidak tersedia untuk Super Admin). Di perangkat yang diingat, login cukup dengan password. Tabel `trusted_devices` (hanya hash token). Ganti password mencabut semua perangkat.
+- Halaman **Perangkat & sesi** (menu akun, kedua panel): daftar sesi aktif dan perangkat yang diingat, dengan tombol Keluarkan/Lupakan dan "Keluar dari semua perangkat lain".
+- Tema panel bersama `resources/css/filament/sekolah/theme.css` (dasar untuk warna/font sekolah nanti).
+- `tests/Feature/Auth/TrustedDevicesTest.php`, total 44 test.
+
 ### Diubah
 - Locale aplikasi `id` (Faker `id_ID`) dan `APP_NAME="SDN 110 Pasirkaliki Komarabudi"` di `.env.example`.
 
@@ -47,4 +52,4 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
 
 ### Belum dikerjakan (Fase 1)
 - Permission per resource (dibuat dengan `shield:generate` saat resource pertama ada) dan pembagian izin per role.
-- Lapisan auth kustom bagian 6c–6d (ingat perangkat, sudo mode) dan notifikasi login dari perangkat baru, audit log, backup.
+- Sudo mode (6d), notifikasi email saat login dari perangkat baru, audit log, backup.

@@ -3,8 +3,10 @@
 namespace App\Providers\Filament;
 
 use App\Auth\Mfa\SchoolEmailAuthentication;
+use App\Filament\Account\DevicesAndSessions;
 use App\Filament\Auth\Login;
 use App\Notifications\Auth\EmailOtpCode;
+use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -29,6 +31,7 @@ class OrtuPanelProvider extends PanelProvider
         return $panel
             ->id('ortu')
             ->path('ortu')
+            ->viteTheme('resources/css/filament/sekolah/theme.css')
             ->login(Login::class) // + kunci akun/IP (docs 06 §2)
             ->profile()
             // Ortu: cukup OTP email (docs 06 §2). Masa berlaku 5 menit (default Filament 4).
@@ -45,6 +48,13 @@ class OrtuPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Ortu/Pages'), for: 'App\Filament\Ortu\Pages')
             ->pages([
                 Dashboard::class,
+                DevicesAndSessions::class,
+            ])
+            ->userMenuItems([
+                Action::make('devicesAndSessions')
+                    ->label('Perangkat & sesi')
+                    ->icon('heroicon-o-device-phone-mobile')
+                    ->url(fn (): string => DevicesAndSessions::getUrl()),
             ])
             ->discoverWidgets(in: app_path('Filament/Ortu/Widgets'), for: 'App\Filament\Ortu\Widgets')
             ->widgets([

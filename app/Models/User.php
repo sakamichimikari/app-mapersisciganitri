@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Auth\TrustedDevices;
 use App\Support\Roles;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
@@ -14,6 +15,7 @@ use Filament\Auth\MultiFactor\Email\Contracts\HasEmailAuthentication;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -70,6 +72,25 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      * tidak ditawarkan lagi (mencegah "turun" ke faktor yang lebih lemah).
      * Kolom `has_email_authentication` sengaja diabaikan.
      */
+    /** @return HasMany<TrustedDevice, $this> */
+    public function trustedDevices(): HasMany
+    {
+        return $this->hasMany(TrustedDevice::class);
+    }
+
+    /**
+     * Ganti password (dari profil atau reset) → semua perangkat yang diingat dicabut
+     * (docs 06 §2). Sesi lain sudah otomatis keluar lewat middleware AuthenticateSession.
+     */
+    protected static function booted(): void
+    {
+        static::updated(function (User $user): void {
+            if ($user->wasChanged('password')) {
+                app(TrustedDevices::class)->revokeAll($user);
+            }
+        });
+    }
+
     public function hasEmailAuthentication(): bool
     {
         return ! ($this->hasRole(Roles::SUPER_ADMIN) && filled($this->getAppAuthenticationSecret()));

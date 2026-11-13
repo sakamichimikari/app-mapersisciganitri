@@ -3,10 +3,12 @@
 namespace App\Providers\Filament;
 
 use App\Auth\Mfa\SchoolEmailAuthentication;
+use App\Filament\Account\DevicesAndSessions;
 use App\Filament\Auth\Login;
 use App\Http\Middleware\EnsureSuperAdminHasAppAuthentication;
 use App\Notifications\Auth\EmailOtpCode;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
+use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -33,6 +35,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->viteTheme('resources/css/filament/sekolah/theme.css')
             ->login(Login::class) // + kunci akun/IP (docs 06 §2)
             ->profile()
             // Staf: OTP email untuk semua + TOTP (dengan kode pemulihan) yang diwajibkan
@@ -52,6 +55,13 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,
+                DevicesAndSessions::class,
+            ])
+            ->userMenuItems([
+                Action::make('devicesAndSessions')
+                    ->label('Perangkat & sesi')
+                    ->icon('heroicon-o-device-phone-mobile')
+                    ->url(fn (): string => DevicesAndSessions::getUrl()),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
