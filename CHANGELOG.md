@@ -43,6 +43,12 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
 - Resource Role dari Shield dipublikasikan ke `app/Filament/Resources/Roles`.
 - `tests/Feature/Auth/SudoModeTest.php`, total 52 test.
 
+- **Audit log (7a)**: tabel `audit_logs` yang tidak bisa diubah/dihapus dari aplikasi, dipangkas setelah 2 tahun. Trait `Auditable` (field sensitif hanya dicatat namanya). Mencatat login/logout/gagal/terkunci, role & izin, perangkat diingat/dilupakan, konfirmasi identitas. Menu **Riwayat aktivitas** (hanya baca) untuk Super Admin & Kepala Sekolah.
+- Email **"Ada yang masuk dari perangkat baru"** (tidak dikirim saat login pertama).
+- **Backup (7b)**: spatie/laravel-backup 9, zip terenkripsi AES-256 (database + `storage/app`, tanpa `.env`), harian 01:30, retensi 30 hari, email hanya bila gagal. Disk lokal `backups`. Panduan pemulihan di `HOW-TO-RUN.md` §9.
+- Scheduler `routes/console.php`: queue worker tiap menit (cocok untuk cron shared hosting), backup, pemangkasan audit log, pembersihan token reset.
+- Izin bawaan per role di `Roles::defaultPermissions()` (diterapkan `RoleSeeder`).
+
 ### Diubah
 - Locale aplikasi `id` (Faker `id_ID`) dan `APP_NAME="SDN 110 Pasirkaliki Komarabudi"` di `.env.example`.
 
@@ -56,4 +62,4 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
 
 ### Belum dikerjakan (Fase 1)
 - Permission per resource (dibuat dengan `shield:generate` saat resource pertama ada) dan pembagian izin per role.
-- Notifikasi email saat login dari perangkat baru, audit log, backup.
+- Deploy ke hosting dan disk backup Google Drive (ditunda: fokus lokal).

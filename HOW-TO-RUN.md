@@ -103,5 +103,23 @@ Default `.env.example` sudah cocok untuk lokal: `DB_CONNECTION=sqlite`, `SESSION
 
 **Jangan** commit `.env`, dan jangan memakai data siswa asli di lokal (pakai data sintetis). Lihat bagian "Aturan data" di `README.md`.
 
-## 9. Deploy produksi
+## 9. Jadwal otomatis, backup & pemulihan
+Semua tugas otomatis ada di `routes/console.php` (antrean email, backup harian, pemangkasan audit log). Di lokal jalankan `php artisan schedule:work`, atau perintahnya satu per satu:
+```bash
+php artisan backup:run       # buat backup sekarang
+php artisan backup:list      # daftar backup + status sehat
+php artisan backup:clean     # hapus backup > 30 hari
+```
+Backup = **zip terenkripsi** (AES-256, password `BACKUP_ARCHIVE_PASSWORD` di `.env`) berisi database dan `storage/app` (file unggahan). Lokasi lokal: `storage/app/private/backups/sdn110-backup/`. `.env` sengaja **tidak** ikut.
+
+**Pemulihan (uji minimal tiap 3 bulan, docs 06 §4):**
+1. Siapkan `APP_KEY` yang lama (dicadangkan terpisah, bukan dari zip). Tanpa itu, data terenkripsi seperti NIK dan secret TOTP tidak bisa dibaca.
+2. Ekstrak zip dengan password backup (7-Zip: klik kanan → Extract, masukkan password).
+3. Database:
+   - Lokal (SQLite): salin `database/database.sqlite` dari zip ke folder `database/`.
+   - Produksi (MySQL): impor file `db-dumps/mysql-*.sql` lewat phpMyAdmin atau `mysql -u USER -p NAMA_DB < file.sql`.
+4. File unggahan: salin isi `storage/app` dari zip ke `storage/app`.
+5. Pastikan `.env` memakai `APP_KEY` yang lama, lalu `php artisan optimize:clear` dan cek login.
+
+## 10. Deploy produksi
 Belum dibuat (Fase 1). Rencananya: shared hosting cPanel, document root ke `public/`, cron `* * * * * php artisan schedule:run`. Lihat `02-STACK.md` dan `05-SPEC-BE.md` di repo docs.

@@ -15,5 +15,11 @@ Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->
 // Retensi: audit log > 2 tahun (keputusan #13).
 Schedule::command('model:prune', ['--model' => [AuditLog::class]])->daily()->at('02:30');
 
+// Backup harian terenkripsi (docs 06 §4): hapus yang > 30 hari, buat baru, lalu cek kesehatan
+// (email ke BACKUP_NOTIFICATION_EMAIL hanya bila gagal / backup terlalu tua).
+Schedule::command('backup:clean')->daily()->at('01:00');
+Schedule::command('backup:run')->daily()->at('01:30');
+Schedule::command('backup:monitor')->daily()->at('03:00');
+
 // Bersihkan token reset password yang kedaluwarsa.
 Schedule::command('auth:clear-resets')->daily()->at('02:40');

@@ -38,6 +38,15 @@ return [
             'report' => false,
         ],
 
+        // Tujuan backup lokal (spatie/laravel-backup, docs 06 §4). Di luar web root, tidak di-serve.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/backups'),
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
