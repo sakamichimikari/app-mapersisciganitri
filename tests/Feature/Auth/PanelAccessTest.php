@@ -88,6 +88,7 @@ class PanelAccessTest extends TestCase
     {
         $admin = User::factory()->create();
         $admin->assignRole(Roles::SUPER_ADMIN);
+        $admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP'); // Super Admin wajib TOTP
         $teacher = User::factory()->create();
         $teacher->assignRole(Roles::WALI_KELAS);
 

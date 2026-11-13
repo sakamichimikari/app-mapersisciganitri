@@ -60,7 +60,19 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'locked_until' => 'datetime',
         ];
+    }
+
+    /**
+     * OTP email wajib untuk semua user dan tidak bisa dimatikan sendiri (docs 06 §2),
+     * kecuali Super Admin yang sudah memasang TOTP: ia WAJIB memakai TOTP, jadi OTP email
+     * tidak ditawarkan lagi (mencegah "turun" ke faktor yang lebih lemah).
+     * Kolom `has_email_authentication` sengaja diabaikan.
+     */
+    public function hasEmailAuthentication(): bool
+    {
+        return ! ($this->hasRole(Roles::SUPER_ADMIN) && filled($this->getAppAuthenticationSecret()));
     }
 
     /**

@@ -118,18 +118,56 @@ class MultiFactorAuthenticationTest extends TestCase
     }
 
     /**
-     * Bawaan Filament: maks 2 pengiriman per menit per user. Target kita (06 §2) lebih
-     * ketat: jeda 60 detik dan maks 5 per jam. Itu dibangun di lapisan kustom (Fase 1 langkah 6).
+     * Bawaan Filament: 2 kirim/menit. Aturan sekolah (06 §2, SchoolEmailAuthentication)
+     * lebih ketat: jeda 60 detik dan maks 5 kode per jam.
      */
-    public function test_builtin_resend_throttle_allows_two_sends_per_minute(): void
+    public function test_resend_has_sixty_second_cooldown_and_hourly_cap(): void
     {
         Notification::fake();
         $user = User::factory()->create();
         $provider = $this->emailProvider('admin');
 
         $this->assertTrue($provider->sendCode($user));
-        $this->assertTrue($provider->sendCode($user));
-        $this->assertFalse($provider->sendCode($user));
+        $this->assertFalse($provider->sendCode($user), 'Kirim ulang < 60 detik harus ditolak.');
+
+        for ($i = 2; $i <= 5; $i++) {
+            $this->travel(61)->seconds();
+            $this->assertTrue($provider->sendCode($user), "Kode ke-{$i} dalam satu jam masih boleh.");
+        }
+
+        $this->travel(61)->seconds();
+        $this->assertFalse($provider->sendCode($user), 'Kode ke-6 dalam satu jam harus ditolak.');
+
+        $this->travel(1)->hours();
+        $this->assertTrue($provider->sendCode($user), 'Setelah satu jam boleh lagi.');
+    }
+
+    public function test_code_is_burned_after_five_wrong_attempts(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $provider = $this->emailProvider('ortu');
+
+        $provider->sendCode($user);
+        $code = $this->sentCode($user);
+        $wrong = $code === '000000' ? '111111' : '000000';
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->assertFalse($provider->verifyCode($wrong, $user));
+        }
+
+        $this->assertFalse($provider->verifyCode($code, $user), 'Kode benar pun ditolak setelah 5 kali salah.');
+    }
+
+    public function test_users_cannot_turn_email_otp_on_or_off_themselves(): void
+    {
+        $this->assertSame([], $this->emailProvider('admin')->getActions());
+        $this->assertSame([], $this->emailProvider('ortu')->getActions());
+
+        $user = User::factory()->create();
+        $user->toggleEmailAuthentication(false);
+
+        $this->assertTrue($user->fresh()->hasEmailAuthentication(), 'Mematikan lewat kolom tidak berpengaruh.');
     }
 
     /**

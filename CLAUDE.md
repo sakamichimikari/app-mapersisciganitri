@@ -22,7 +22,12 @@ Laravel 12 monolith + Filament v4. Frontend and backend are one app; there is no
   1. Panel access: `User::canAccessPanel()`. Staff roles (`App\Support\Roles::STAFF`) → `admin`; `ortu` role → `ortu`. No role → no panel.
   2. RBAC: spatie/laravel-permission + Filament Shield. Role names are constants in `app/Support/Roles.php` (seeded by `RoleSeeder`, idempotent). Permission keys use Shield's `Action:Model` format (e.g. `ViewAny:Role`), generated with `php artisan shield:generate` once resources exist. Super Admin gets everything via `Gate::before` (`config/filament-shield.php` → `define_via_gate`).
   3. Policies scoping data per class/child (planned; out-of-scope returns 404).
-- **MFA**: Filament built-in providers (admin: TOTP + recovery codes + email OTP; ortu: email OTP; 5-minute codes). Behaviour we rely on is locked by `tests/Feature/Auth/MultiFactorAuthenticationTest.php`. Still to build on top (docs `05` §1a): per-code attempt limit + lockout, resend cooldown, TOTP required for Super Admin, preventing users from disabling email OTP, trusted devices, sudo mode.
+- **Auth/MFA** (docs `05` §1a, `06` §2). Built on Filament's MFA, with school rules layered on top:
+  - `App\Auth\Mfa\SchoolEmailAuthentication` (extends Filament's email provider): 5 wrong tries burn the code, 60 s resend cooldown, max 5 codes/hour, no self-service on/off. Sends `App\Notifications\Auth\EmailOtpCode` synchronously.
+  - `App\Filament\Auth\Login` (both panels) + `App\Auth\LoginLockout`: 10 consecutive failures (password or any MFA code) lock the account 15 min (`users.locked_until`, owner emailed); 10 failures per IP block the IP 15 min.
+  - `App\Http\Middleware\EnsureSuperAdminHasAppAuthentication`: Super Admin must set up TOTP (redirected to profile). `User::hasEmailAuthentication()` turns email OTP off for a Super Admin who has TOTP, so they cannot fall back to email.
+  - Tests: `tests/Feature/Auth/*` (built-in behaviour we rely on is locked in `MultiFactorAuthenticationTest`).
+  - Still to build: trusted devices, sudo mode.
 - Planned: business logic in `app/Actions`.
 
 ## Constraints that shape the code

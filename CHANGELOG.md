@@ -28,6 +28,12 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
 
 - `App\Notifications\Auth\EmailOtpCode`: email OTP berbahasa Indonesia tanpa tautan login, **dikirim langsung** (bukan queue).
 
+- **Lapisan auth kustom, bagian 6a–6b** (docs 05 §1a):
+  - `SchoolEmailAuthentication`: kode OTP hangus setelah 5 kali salah, jeda kirim ulang 60 detik, maks 5 kode per jam, dan tombol aktif/nonaktif OTP email di profil dihilangkan.
+  - Halaman login kustom (`App\Filament\Auth\Login`) + `LoginLockout`: 10 kegagalan berturut-turut (password/OTP/TOTP) mengunci akun 15 menit dan mengirim email `AccountLocked`; 10 kegagalan dari satu IP memblokir IP 15 menit. Kolom baru `users.locked_until`.
+  - `EnsureSuperAdminHasAppAuthentication`: Super Admin tanpa TOTP diarahkan ke Profil sampai memasangnya; setelah TOTP aktif, Super Admin tidak bisa lagi memakai OTP email.
+  - `tests/Feature/Auth/LoginSecurityTest.php` + test tambahan, total 35 test.
+
 ### Diubah
 - Locale aplikasi `id` (Faker `id_ID`) dan `APP_NAME="SDN 110 Pasirkaliki Komarabudi"` di `.env.example`.
 
@@ -41,4 +47,4 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
 
 ### Belum dikerjakan (Fase 1)
 - Permission per resource (dibuat dengan `shield:generate` saat resource pertama ada) dan pembagian izin per role.
-- Lapisan auth kustom (batas percobaan per kode, lockout, jeda kirim ulang, MFA wajib Super Admin, blokir nonaktifkan OTP email, ingat perangkat, sudo mode), audit log, backup.
+- Lapisan auth kustom bagian 6c–6d (ingat perangkat, sudo mode) dan notifikasi login dari perangkat baru, audit log, backup.

@@ -2,8 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Auth\Mfa\SchoolEmailAuthentication;
+use App\Filament\Auth\Login;
 use App\Notifications\Auth\EmailOtpCode;
-use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,11 +29,11 @@ class OrtuPanelProvider extends PanelProvider
         return $panel
             ->id('ortu')
             ->path('ortu')
-            ->login()
+            ->login(Login::class) // + kunci akun/IP (docs 06 §2)
             ->profile()
             // Ortu: cukup OTP email (docs 06 §2). Masa berlaku 5 menit (default Filament 4).
             ->multiFactorAuthentication([
-                EmailAuthentication::make()
+                SchoolEmailAuthentication::make()
                     ->codeExpiryMinutes(5)
                     // Dikirim langsung, bukan lewat queue (docs 05 §1).
                     ->codeNotification(EmailOtpCode::class),

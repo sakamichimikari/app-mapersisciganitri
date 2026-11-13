@@ -37,7 +37,9 @@ php artisan db:seed
 
 Password semua akun demo: `password`.
 
-**Login meminta kode OTP email.** Di lokal email tidak terkirim, jadi kodenya dibaca dari `storage/logs/laravel.log` (cari "code" di email terakhir). Kode berlaku 5 menit, dan kirim ulang dibatasi 2 kali per menit.
+**Login meminta kode OTP email.** Di lokal email tidak terkirim, jadi kodenya dibaca dari `storage/logs/laravel.log` (cari "Gunakan kode berikut" di email terakhir). Aturannya sama dengan produksi: kode berlaku 5 menit, kode hangus setelah 5 kali salah, kirim ulang hanya setiap 60 detik (maks 5 kode per jam), dan 10 kegagalan berturut-turut mengunci akun selama 15 menit.
+
+**Super Admin wajib aplikasi authenticator.** Saat pertama masuk dengan `super.admin@sdn110.test` (pakai OTP email), Anda diarahkan ke halaman **Profil** dan belum bisa membuka halaman lain sebelum memasang Google Authenticator/Authy dan menyimpan kode pemulihannya. Setelah itu Super Admin masuk dengan kode dari aplikasi, bukan email.
 
 User tanpa role tidak bisa masuk panel mana pun. `php artisan make:filament-user` membuat user **tanpa role**, jadi setelahnya beri role, misalnya: `php artisan shield:super-admin --user=<id>`.
 
@@ -89,6 +91,8 @@ php artisan optimize:clear
 | `Vite manifest not found` | `npm run build` (atau `npm run dev` sedang jalan) |
 | `database.sqlite does not exist` | `php artisan migrate` lalu jawab *yes*, atau buat file kosong `database/database.sqlite` |
 | Perubahan `.env` tidak terbaca | `php artisan config:clear` |
+| "Terlalu banyak percobaan masuk" saat mencoba-coba di lokal | Akun/IP terkunci 15 menit. Buka di lokal: `php artisan tinker --execute="App\Models\User::query()->update(['locked_until' => null]);"` lalu `php artisan cache:clear` |
+| Akun demo Super Admin kehilangan akses authenticator | Lokal saja: `php artisan tinker --execute="App\Models\User::where('email','super.admin@sdn110.test')->update(['app_authentication_secret' => null, 'app_authentication_recovery_codes' => null]);"` |
 
 ## 8. Konfigurasi lokal penting (`.env`)
 Default `.env.example` sudah cocok untuk lokal: `DB_CONNECTION=sqlite`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database` (wajib bukan `array`, karena MFA Filament menyimpan state di cache), `MAIL_MAILER=log`.

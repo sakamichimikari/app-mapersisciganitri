@@ -2,10 +2,12 @@
 
 namespace App\Providers\Filament;
 
+use App\Auth\Mfa\SchoolEmailAuthentication;
+use App\Filament\Auth\Login;
+use App\Http\Middleware\EnsureSuperAdminHasAppAuthentication;
 use App\Notifications\Auth\EmailOtpCode;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
-use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -31,15 +33,14 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class) // + kunci akun/IP (docs 06 §2)
             ->profile()
-            // Staf: OTP email untuk semua + TOTP (dengan kode pemulihan) yang nanti diwajibkan
-            // khusus Super Admin lewat middleware kustom (docs 05 §1a). `isRequired` bawaan
-            // Filament berlaku untuk seluruh panel dan dievaluasi saat registrasi route,
-            // jadi tidak bisa dipakai untuk mewajibkan per role.
+            // Staf: OTP email untuk semua + TOTP (dengan kode pemulihan) yang diwajibkan
+            // khusus Super Admin lewat EnsureSuperAdminHasAppAuthentication (docs 05 §1a).
+            // `isRequired` bawaan Filament berlaku untuk seluruh panel, jadi tidak dipakai.
             ->multiFactorAuthentication([
                 AppAuthentication::make()->recoverable(),
-                EmailAuthentication::make()
+                SchoolEmailAuthentication::make()
                     ->codeExpiryMinutes(5)
                     // Dikirim langsung, bukan lewat queue (docs 05 §1).
                     ->codeNotification(EmailOtpCode::class),
@@ -73,6 +74,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                EnsureSuperAdminHasAppAuthentication::class,
             ]);
     }
 }
