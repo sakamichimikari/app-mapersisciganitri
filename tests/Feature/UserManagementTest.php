@@ -150,6 +150,27 @@ class UserManagementTest extends TestCase
         $this->assertTrue(AuditLog::where('action', 'user.password_set_by_operator')->exists());
     }
 
+    public function test_suspend_and_activate(): void
+    {
+        $teacher = User::factory()->create();
+        $teacher->assignRole(Roles::WALI_KELAS);
+
+        Livewire::test(ListUsers::class)->callTableAction('suspend', $teacher);
+        $this->assertFalse($teacher->fresh()->isActive());
+        $this->assertFalse($teacher->fresh()->canAccessPanel(Filament::getPanel('admin')));
+        $this->assertTrue($teacher->fresh()->hasRole(Roles::WALI_KELAS), 'Peran tetap');
+
+        Livewire::test(ListUsers::class)->callTableAction('activate', $teacher);
+        $this->assertTrue($teacher->fresh()->isActive());
+        $this->assertTrue(AuditLog::where('action', 'user.suspended')->exists());
+        $this->assertTrue(AuditLog::where('action', 'user.activated')->exists());
+    }
+
+    public function test_cannot_suspend_self(): void
+    {
+        Livewire::test(ListUsers::class)->assertTableActionHidden('suspend', $this->admin);
+    }
+
     public function test_only_super_admin_can_open_the_menu(): void
     {
         $head = User::factory()->create();

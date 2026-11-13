@@ -114,9 +114,13 @@ class UserResource extends Resource
                     ->formatStateUsing(fn (string $state): string => Roles::labels()[$state] ?? $state),
                 IconColumn::make('totp')->label('Authenticator')->boolean()->visibleFrom('md')
                     ->state(fn (User $record): bool => filled($record->getAppAuthenticationSecret())),
-                TextColumn::make('locked_until')->label('Status')->badge()->color('danger')
-                    ->state(fn (User $record): ?string => $record->locked_until?->isFuture() ? 'Terkunci' : null)
-                    ->placeholder('Aktif'),
+                TextColumn::make('account_status')->label('Status')->badge()
+                    ->state(fn (User $record): string => match (true) {
+                        ! $record->isActive() => 'Nonaktif',
+                        (bool) $record->locked_until?->isFuture() => 'Terkunci',
+                        default => 'Aktif',
+                    })
+                    ->color(fn (string $state): string => $state === 'Aktif' ? 'success' : 'danger'),
             ])
             ->filters([
                 SelectFilter::make('role')->label('Peran')
@@ -128,6 +132,8 @@ class UserResource extends Resource
                 ActionGroup::make([
                     self::unlockAction(),
                     SudoMode::guard(self::setPasswordAction()),
+                    SudoMode::guard(self::suspendAction()),
+                    SudoMode::guard(self::activateAction()),
                     SudoMode::guard(self::revokeAccessAction()),
                 ]),
             ])
@@ -168,6 +174,43 @@ class UserResource extends Resource
                 self::endAllSessions($record);
                 app(AuditLogger::class)->record('user.password_set_by_operator', $record);
                 Notification::make()->title('Password baru disimpan')->success()->send();
+            });
+    }
+
+    /**
+     * Nonaktifkan sementara (cuti panjang, dugaan akun dibobol): akun tidak bisa masuk panel mana pun,
+     * semua sesi & perangkat diputus (User::suspend, SEC-44). Peran tetap, jadi mudah diaktifkan lagi.
+     */
+    public static function suspendAction(): Action
+    {
+        return Action::make('suspend')
+            ->label('Nonaktifkan')
+            ->icon(Heroicon::OutlinedPauseCircle)
+            ->color('danger')
+            ->visible(fn (User $record): bool => $record->isActive() && ! $record->is(Filament::auth()->user()))
+            ->requiresConfirmation()
+            ->modalHeading('Nonaktifkan akun ini?')
+            ->modalDescription('Pengguna langsung keluar dari semua perangkat dan tidak bisa masuk sampai diaktifkan lagi. Peran dan datanya tetap.')
+            ->modalSubmitActionLabel('Ya, nonaktifkan')
+            ->action(function (User $record): void {
+                $record->suspend();
+                app(AuditLogger::class)->record('user.suspended', $record);
+                Notification::make()->title('Akun dinonaktifkan')->success()->send();
+            });
+    }
+
+    public static function activateAction(): Action
+    {
+        return Action::make('activate')
+            ->label('Aktifkan lagi')
+            ->icon(Heroicon::OutlinedPlayCircle)
+            ->visible(fn (User $record): bool => ! $record->isActive())
+            ->requiresConfirmation()
+            ->modalDescription('Pengguna bisa masuk lagi dengan password dan kode verifikasinya.')
+            ->action(function (User $record): void {
+                $record->activate();
+                app(AuditLogger::class)->record('user.activated', $record);
+                Notification::make()->title('Akun diaktifkan')->success()->send();
             });
     }
 

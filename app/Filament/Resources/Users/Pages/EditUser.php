@@ -20,6 +20,8 @@ class EditUser extends EditRecord
         return [
             UserResource::unlockAction(),
             SudoMode::guard(UserResource::setPasswordAction()),
+            SudoMode::guard(UserResource::suspendAction()),
+            SudoMode::guard(UserResource::activateAction()),
             SudoMode::guard(UserResource::revokeAccessAction()),
         ];
     }
