@@ -29,6 +29,20 @@ final class Roles
         self::GURU_MAPEL,
     ];
 
+    /**
+     * Izin awal per role (diberikan RoleSeeder; bisa diubah Super Admin dari menu Role).
+     *
+     * @return array<string, list<string>>
+     */
+    public static function defaultPermissions(): array
+    {
+        return [
+            self::KEPALA_SEKOLAH => [
+                'ViewAny:AuditLog', 'View:AuditLog',
+            ],
+        ];
+    }
+
     /** @return array<string, string> nama role => label tampilan */
     public static function labels(): array
     {

@@ -2,6 +2,7 @@
 
 namespace App\Auth;
 
+use App\Audit\AuditLogger;
 use App\Models\User;
 use App\Notifications\Auth\AccountLocked;
 use Illuminate\Support\Facades\Cache;
@@ -58,6 +59,7 @@ class LoginLockout
 
         Cache::forget($key);
         $user->forceFill(['locked_until' => now()->addMinutes(self::LOCK_MINUTES)])->save();
+        app(AuditLogger::class)->record('auth.locked', $user, ['menit' => self::LOCK_MINUTES], $user);
         $user->notify(new AccountLocked(self::LOCK_MINUTES));
     }
 

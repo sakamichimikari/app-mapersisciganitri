@@ -1,8 +1,19 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Models\AuditLog;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+| Jadwal tugas otomatis (docs 05 §5). Di produksi (shared hosting) dijalankan oleh SATU
+| entri cron cPanel:  * * * * * cd ~/app && php artisan schedule:run >> /dev/null 2>&1
+| Di lokal: `php artisan schedule:work` (atau jalankan perintahnya manual).
+*/
+
+// Proses antrean email & tugas latar tanpa worker yang terus hidup (cocok untuk shared hosting).
+Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
+
+// Retensi: audit log > 2 tahun (keputusan #13).
+Schedule::command('model:prune', ['--model' => [AuditLog::class]])->daily()->at('02:30');
+
+// Bersihkan token reset password yang kedaluwarsa.
+Schedule::command('auth:clear-resets')->daily()->at('02:40');

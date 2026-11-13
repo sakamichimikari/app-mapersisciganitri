@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Audit\Auditable;
 use App\Auth\TrustedDevices;
 use App\Support\Roles;
 use Database\Factories\UserFactory;
@@ -22,8 +23,13 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasEmailAuthentication
 {
+    use Auditable;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
+
+    /** Tidak dicatat di audit log (rahasia MFA sudah tersembunyi lewat $hidden). */
+    protected array $auditExclude = ['has_email_authentication'];
 
     // MFA bawaan Filament v4: OTP email (semua user) + TOTP & kode pemulihan (wajib Super Admin).
     // Secret TOTP dan kode pemulihan otomatis di-cast `encrypted` dan disembunyikan dari serialisasi.

@@ -2,6 +2,7 @@
 
 namespace App\Auth;
 
+use App\Audit\AuditLogger;
 use App\Filament\Account\ConfirmIdentity;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -37,6 +38,8 @@ class SudoMode
             'user_id' => $user->getKey(),
             'confirmed_at' => now()->getTimestamp(),
         ]);
+
+        app(AuditLogger::class)->record('auth.sudo_confirmed', $user, null, $user);
     }
 
     public function forget(): void

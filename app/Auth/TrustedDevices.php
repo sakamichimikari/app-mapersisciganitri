@@ -2,9 +2,11 @@
 
 namespace App\Auth;
 
+use App\Audit\AuditLogger;
 use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Support\Roles;
+use App\Support\UserAgent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
@@ -75,6 +77,8 @@ class TrustedDevices
             'expires_at' => now()->addDays($days),
         ]);
 
+        app(AuditLogger::class)->record('device.trusted', $user, ['perangkat' => UserAgent::describe($request->userAgent()), 'hari' => $days], $user);
+
         Cookie::queue(Cookie::make(
             name: $this->cookieName($user),
             value: $token,
@@ -90,14 +94,20 @@ class TrustedDevices
     public function revoke(TrustedDevice $device): void
     {
         $device->forceFill(['revoked_at' => now()])->save();
+
+        app(AuditLogger::class)->record('device.revoked', $device->user, ['perangkat' => UserAgent::describe($device->user_agent)]);
     }
 
     public function revokeAll(User $user): void
     {
-        TrustedDevice::query()
+        $count = TrustedDevice::query()
             ->where('user_id', $user->getKey())
             ->whereNull('revoked_at')
             ->update(['revoked_at' => now()]);
+
+        if ($count > 0) {
+            app(AuditLogger::class)->record('device.revoked', $user, ['perangkat' => "semua ({$count})"]);
+        }
     }
 
     public function cookieName(User $user): string
