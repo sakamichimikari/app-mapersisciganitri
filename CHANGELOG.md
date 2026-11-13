@@ -49,6 +49,15 @@ Progres proyek secara keseluruhan (fase, blocker, langkah berikutnya, cara lanju
 - Scheduler `routes/console.php`: queue worker tiap menit (cocok untuk cron shared hosting), backup, pemangkasan audit log, pembersihan token reset.
 - Izin bawaan per role di `Roles::defaultPermissions()` (diterapkan `RoleSeeder`).
 
+- **Website publik (Fase 2)**, gaya formal/institusional: Beranda (info kontak/foto beranda, data siswa/guru/rombel, pengumuman, agenda, berita terbaru, sambutan kepala sekolah), Profil, Guru & Staf, Berita (kategori + pencarian), Agenda, Pengumuman, SPMB (info + tautan portal resmi), Kontak, halaman statis, `sitemap.xml`, `robots.txt` (blok `/admin`, `/ortu`). Pita pengumuman penting, carousel aksesibel (bisa dijeda, hormati "kurangi gerakan"), meta SEO/Open Graph, font Lexend dibundel lokal.
+- **Form kontak** (Livewire `ContactForm`): honeypot, jebakan waktu 3 detik, batas 3 pesan/10 menit per IP, Cloudflare Turnstile opsional (`TURNSTILE_*`).
+- **CMS (Fase 2)** di panel admin, grup menu **Website**: Profil sekolah, Berita + Kategori, Agenda, Pengumuman, Gambar beranda, Info SPMB, Guru & Staf, Halaman lain, dan grup **Kotak masuk**: Pesan dari website (badge jumlah pesan baru, otomatis "dibaca" saat dibuka).
+- Aturan upload gambar seragam (`Fields::image`): JPG/PNG/WebP saja, maks 4 MB, diperkecil di browser (EXIF terbuang). HTML editor dibersihkan HTMLPurifier saat disimpan (`SanitizesHtml`). Slug otomatis (`HasSlug`).
+- Izin bawaan: Admin Konten mengelola semua konten; Kepala Sekolah melihat semua konten & mengubah profil sekolah.
+- Seeder: `SchoolProfileSeeder` (data Dapodik, aman di produksi), `DemoContentSeeder` (konten contoh, lokal saja).
+- Panel memakai warna merah sekolah dan font Lexend lokal; widget info Filament dihapus.
+- Test: `PublicSiteTest`, `CmsTest`, total 96 test.
+
 ### Diubah
 - Locale aplikasi `id` (Faker `id_ID`) dan `APP_NAME="SDN 110 Pasirkaliki Komarabudi"` di `.env.example`.
 

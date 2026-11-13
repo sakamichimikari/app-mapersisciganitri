@@ -22,7 +22,12 @@ composer run setup
 ```
 `composer run setup` menjalankan: `composer install` → salin `.env.example` ke `.env` → `key:generate` → `migrate` (otomatis membuat `database/database.sqlite`) → `npm install` → `npm run build`.
 
-Isi role bawaan + **akun demo** (hanya jalan di `APP_ENV=local`/`testing`):
+Lalu tautkan folder unggahan agar gambar tampil di website:
+```bash
+php artisan storage:link
+```
+
+Isi role bawaan, profil sekolah (data Dapodik), **akun demo**, dan **konten contoh** (berita/agenda/pengumuman/SPMB bertanda "(Contoh)"). Akun & konten demo hanya dibuat di `APP_ENV=local`/`testing`:
 ```bash
 php artisan db:seed
 ```
@@ -64,8 +69,8 @@ Log: lihat `storage/logs/laravel.log`.
 ## 4. URL lokal
 | URL | Isi |
 |-----|-----|
-| http://127.0.0.1:8000/ | Website publik (masih halaman bawaan Laravel) |
-| http://127.0.0.1:8000/admin | Panel admin & guru (akun demo staf, lihat §2). Menu **Role** (`/admin/shield/roles`) hanya untuk Super Admin |
+| http://127.0.0.1:8000/ | Website publik: Beranda, `/profil`, `/guru-dan-staf`, `/berita`, `/agenda`, `/pengumuman`, `/spmb`, `/kontak`, `/sitemap.xml` |
+| http://127.0.0.1:8000/admin | Panel admin & guru (akun demo staf, lihat §2). Konten website ada di grup menu **Website** (login sebagai `admin.konten@sdn110.test`). Menu **Role** dan **Riwayat aktivitas** untuk Super Admin |
 | http://127.0.0.1:8000/ortu | Portal orang tua |
 
 Email (OTP, undangan) di lokal tidak dikirim: `MAIL_MAILER=log` menulisnya ke `storage/logs/laravel.log`. Bila ingin melihat email seperti di inbox, pakai Mailpit dan set `MAIL_MAILER=smtp`, `MAIL_HOST=127.0.0.1`, `MAIL_PORT=1025`.
