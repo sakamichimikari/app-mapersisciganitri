@@ -97,6 +97,12 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
+    /*
+    | Kunci HMAC untuk "blind index" NIK/KK terenkripsi (docs 08 C5): memungkinkan
+    | pencarian persis tanpa menyimpan NIK polos. Terpisah dari APP_KEY.
+    */
+    'blind_index_key' => env('BLIND_INDEX_KEY'),
+
     'key' => env('APP_KEY'),
 
     'previous_keys' => [

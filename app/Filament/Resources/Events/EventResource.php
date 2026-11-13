@@ -107,8 +107,8 @@ class EventResource extends Resource
                     ->trueLabel('Yang akan datang')
                     ->falseLabel('Yang sudah lewat')
                     ->queries(
-                        true: fn (Builder $q) => $q->where('starts_at', '>=', now()->startOfDay()),
-                        false: fn (Builder $q) => $q->where('starts_at', '<', now()->startOfDay()),
+                        true: fn (Builder $query) => $query->where('starts_at', '>=', now()->startOfDay()),
+                        false: fn (Builder $query) => $query->where('starts_at', '<', now()->startOfDay()),
                     ),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()])

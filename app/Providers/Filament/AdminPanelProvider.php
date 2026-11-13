@@ -12,6 +12,7 @@ use App\Notifications\Auth\EmailOtpCode;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -21,7 +22,6 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
-use Filament\FontProviders\LocalFontProvider;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -54,7 +54,7 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::hex('#b3261e'), // merah sekolah, sama dengan website publik
             ])
             ->font('Lexend Variable', provider: LocalFontProvider::class) // dibundel di tema, tanpa request ke luar
-            ->navigationGroups(['Website', 'Kotak masuk', 'Sistem'])
+            ->navigationGroups(['Akademik', 'Website', 'Kotak masuk', 'Sistem'])
             ->brandName(fn (): string => SchoolProfile::current()->short_name ?: config('app.name'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

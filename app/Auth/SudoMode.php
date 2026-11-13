@@ -8,6 +8,8 @@ use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Schema;
+use Filament\Support\Exceptions\Halt;
 
 /**
  * Sudo mode (docs 06 §3, 05 §1a, 08 C4): aksi sensitif butuh konfirmasi ulang
@@ -48,20 +50,36 @@ class SudoMode
     }
 
     /**
-     * Pasang di aksi sensitif (hapus, ekspor, dll.). Bila belum dikonfirmasi, aksi
+     * Pasang di aksi sensitif (hapus, ekspor, lihat NIK, dll.). Bila belum dikonfirmasi, aksi
      * dibatalkan dan user diberi tombol menuju halaman konfirmasi.
+     *
+     * Diperiksa DUA kali: saat aksi dibuka (mount) dan saat dijalankan (before). Pemeriksaan saat
+     * dibuka penting untuk aksi yang menampilkan data di isi modal (mis. NIK lengkap), karena
+     * isi modal sudah dirender sebelum tombol apa pun ditekan.
+     * Panggil guard() SETELAH fillForm()/mountUsing() agar tidak tertimpa.
      */
     public static function guard(Action $action): Action
     {
-        return $action->before(function (Action $action): void {
-            if (app(self::class)->isActive()) {
-                return;
-            }
+        $originalMount = $action->getMountUsing();
 
-            self::notifyConfirmationNeeded((string) request()->header('Referer'));
+        return $action
+            ->mountUsing(function (Action $action, ?Schema $schema = null) use ($originalMount) {
+                self::haltUnlessConfirmed();
 
-            $action->halt();
-        });
+                return $action->evaluate($originalMount, ['schema' => $schema, 'form' => $schema]);
+            })
+            ->before(fn () => self::haltUnlessConfirmed());
+    }
+
+    private static function haltUnlessConfirmed(): void
+    {
+        if (app(self::class)->isActive()) {
+            return;
+        }
+
+        self::notifyConfirmationNeeded((string) request()->header('Referer'));
+
+        throw new Halt;
     }
 
     public static function notifyConfirmationNeeded(?string $backUrl = null): void

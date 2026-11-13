@@ -44,12 +44,19 @@ final class Roles
             ->values()
             ->all();
 
+        $academic = ['AcademicYear', 'Subject', 'Classroom', 'Student'];
+        // Guru melihat kelas & siswanya sendiri saja (dibatasi visibleTo / Policy).
+        $teacher = $grant(['ViewAny', 'View'], ['Classroom', 'Student']);
+
         return [
             self::KEPALA_SEKOLAH => [
                 'ViewAny:AuditLog', 'View:AuditLog',
-                ...$grant(['ViewAny', 'View'], [...$content, 'ContactMessage', 'SchoolProfile']),
+                ...$grant(['ViewAny', 'View'], [...$content, 'ContactMessage', 'SchoolProfile', ...$academic]),
                 'Update:SchoolProfile', // mis. memperbarui kata sambutan
+                'ViewAll:Student',      // melihat seluruh siswa, bukan hanya satu kelas
             ],
+            self::WALI_KELAS => $teacher,
+            self::GURU_MAPEL => $teacher,
             self::ADMIN_KONTEN => [
                 ...$grant($crud, $content),
                 ...$grant(['ViewAny', 'View', 'Update', 'Delete'], ['ContactMessage']),
