@@ -43,6 +43,15 @@ class AcademicYear extends Model
         return static::where('is_active', true)->first();
     }
 
+    public function nextName(): ?string
+    {
+        if (! preg_match('/^(\d{4})\/(\d{4})$/D', $this->name, $matches)) {
+            return null;
+        }
+
+        return sprintf('%04d/%04d', (int) $matches[1] + 1, (int) $matches[2] + 1);
+    }
+
     public function semesters(): HasMany
     {
         return $this->hasMany(Semester::class)->orderBy('number');

@@ -70,7 +70,9 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.pwa-head'))
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.mobile-tabbar'))
             ->navigationGroups(['Akademik', 'Website', 'Kotak masuk', 'Sistem'])
-            ->brandName(fn (): string => SchoolProfile::current()->short_name ?: config('app.name'))
+            ->brandLogo(fn () => view('filament.components.brand-logo'))
+            ->brandLogoHeight('2.5rem')
+            ->brandName(fn (): string => SchoolProfile::current()->name ?: config('app.name'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

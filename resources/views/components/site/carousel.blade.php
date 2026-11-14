@@ -20,7 +20,7 @@
      class="relative"
      role="region" aria-roledescription="carousel" aria-label="Foto kegiatan sekolah">
 
-    <div class="relative aspect-[4/3] overflow-hidden rounded-lg bg-garis-muda shadow-[0_2px_0_var(--color-garis-muda),0_12px_32px_-12px_rgb(31_42_68/0.35)]">
+    <div class="relative aspect-[4/3] overflow-hidden rounded-lg bg-garis-muda shadow-[0_2px_0_var(--color-garis-muda),0_12px_32px_-12px_rgb(31_42_68/0.35)] sm:aspect-video">
         @foreach ($slides as $i => $slide)
             <figure x-show="active === {{ $i }}"
                     x-transition:enter="transition-opacity duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
@@ -29,7 +29,7 @@
                     role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} dari {{ $slides->count() }}">
                 <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($slide->image) }}"
                      alt="{{ $slide->image_alt ?: '' }}"
-                     class="size-full object-cover"
+                     class="size-full object-contain"
                      @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif>
                 @if ($slide->title || $slide->subtitle || $slide->cta_label)
                     <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-tinta/85 to-transparent p-5 pt-16 text-white">

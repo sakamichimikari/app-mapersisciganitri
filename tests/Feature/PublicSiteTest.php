@@ -3,11 +3,15 @@
 namespace Tests\Feature;
 
 use App\Livewire\ContactForm;
+use App\Models\AcademicYear;
+use App\Models\Album;
 use App\Models\AuditLog;
 use App\Models\ContactMessage;
 use App\Models\Event;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Slide;
+use App\Models\SpmbInfo;
 use App\Models\Staff;
 use Database\Seeders\DemoContentSeeder;
 use Database\Seeders\SchoolProfileSeeder;
@@ -37,6 +41,13 @@ class PublicSiteTest extends TestCase
         }
     }
 
+    public function test_header_displays_the_full_school_name(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('SDN 110 PASIRKALIKI KOMARABUDI', false);
+    }
+
     public function test_home_shows_school_data_and_important_announcement(): void
     {
         $this->get('/')
@@ -44,8 +55,61 @@ class PublicSiteTest extends TestCase
             ->assertSee('Jl. Gunung Batu No. 30A')
             ->assertSee('(022) 6613553')
             ->assertSee('Sekolah libur pada Hari Guru Nasional')
+            ->assertSee('Informasi SPMB 2027/2028')
+            ->assertSee('Pendidik dan Tenaga Kependidikan')
             ->assertSee('Berita Terbaru')
-            ->assertSee('Sambutan Kepala Sekolah');
+            ->assertSee('Sambutan Kepala Sekolah')
+            ->assertSee('Cerita dalam Foto')
+            ->assertSee('Dokumentasi kegiatan sekolah akan ditampilkan di sini');
+    }
+
+    public function test_home_highlights_published_school_content_only(): void
+    {
+        Album::create(['title' => 'Galeri Kegiatan Terbaru', 'is_published' => true]);
+        Album::create(['title' => 'Galeri yang Belum Terbit', 'is_published' => false]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Kegiatan dan Prestasi')
+            ->assertSee('Kegiatan Peserta Didik')
+            ->assertSee('Prestasi Terbaru')
+            ->assertSee('Cerita dalam Foto')
+            ->assertSee('Galeri Kegiatan Terbaru')
+            ->assertDontSee('Galeri yang Belum Terbit')
+            ->assertDontSee('Dokumentasi kegiatan sekolah akan ditampilkan di sini')
+            ->assertSee('Lokasi dan Layanan Sekolah');
+    }
+
+    public function test_home_shows_active_admin_slides_before_the_school_intro(): void
+    {
+        Slide::create(['image' => 'beranda/foto-sekolah.jpg', 'title' => 'Foto Kegiatan Sekolah', 'is_active' => true]);
+        Slide::create(['image' => 'beranda/foto-lama.jpg', 'title' => 'Foto Tidak Aktif', 'is_active' => false]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSeeInOrder(['Foto Kegiatan Sekolah', 'Sekolah Dasar Negeri di Kota Bandung'])
+            ->assertDontSee('Foto Tidak Aktif');
+    }
+
+    public function test_home_explains_when_spmb_is_not_active(): void
+    {
+        SpmbInfo::query()->delete();
+        AcademicYear::create(['name' => '2026/2027', 'is_active' => true]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('SPMB Tahun Ajaran 2027/2028 belum dibuka.')
+            ->assertDontSee('Informasi SPMB 2027/2028');
+    }
+
+    public function test_home_uses_generic_spmb_message_without_an_active_academic_year(): void
+    {
+        SpmbInfo::query()->delete();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Informasi SPMB tahun ajaran berikutnya belum dibuka.')
+            ->assertDontSee('SPMB Tahun Ajaran');
     }
 
     public function test_draft_and_scheduled_posts_are_hidden(): void

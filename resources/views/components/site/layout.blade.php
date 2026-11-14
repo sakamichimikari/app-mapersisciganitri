@@ -41,7 +41,7 @@
     @livewireStyles
     {{ $head ?? '' }}
 </head>
-<body class="flex min-h-screen flex-col">
+<body class="site-body flex min-h-screen flex-col">
     <a href="#isi" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-medium">
         Langsung ke isi halaman
     </a>
@@ -60,7 +60,7 @@
 
     <x-site.header />
 
-    <main id="isi" class="flex-1">
+    <main id="isi" class="site-main flex-1">
         {{ $slot }}
     </main>
 

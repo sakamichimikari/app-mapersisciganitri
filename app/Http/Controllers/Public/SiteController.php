@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicYear;
 use App\Models\Achievement;
 use App\Models\Album;
 use App\Models\Announcement;
@@ -55,7 +56,11 @@ class SiteController extends Controller implements HasMiddleware
             'announcements' => Announcement::visible()->limit(4)->get(),
             'events' => Event::published()->upcoming()->limit(4)->get(),
             'posts' => Post::published()->with('category')->latest('published_at')->limit(4)->get(),
+            'achievements' => Achievement::published()->latest('achieved_on')->limit(3)->get(),
+            'activities' => Extracurricular::published()->limit(3)->get(),
+            'albums' => Album::published()->latest('taken_on')->latest()->limit(3)->get(),
             'spmb' => SpmbInfo::active(),
+            'upcomingSpmbYear' => AcademicYear::active()?->nextName(),
         ]);
     }
 

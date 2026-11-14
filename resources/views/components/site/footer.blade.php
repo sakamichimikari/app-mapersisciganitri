@@ -1,4 +1,4 @@
-<footer class="mt-20 border-t-4 border-merah bg-tinta text-white">
+<footer class="site-footer mt-20 border-t-4 border-merah text-white">
     <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
             <div class="flex items-center gap-3">

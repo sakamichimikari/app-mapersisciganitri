@@ -15,13 +15,13 @@
     ];
 @endphp
 
-<header x-data="{ open: false }" class="sticky top-0 z-40 border-b border-garis-muda bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+<header x-data="{ open: false }" class="site-header sticky top-0 z-40 border-b border-white/15 bg-tinta text-white">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3">
-            <x-site.logo class="size-11 shrink-0" />
+            <x-site.logo class="size-11 shrink-0 rounded-full border border-garis-muda bg-white p-1 shadow-sm" />
             <span class="min-w-0 leading-tight">
-                <span class="block truncate text-[0.95rem] font-semibold">{{ $school->short_name ?: $school->name }}</span>
-                <span class="block truncate text-xs text-tinta-pudar">{{ $school->city ?: 'Kota Bandung' }}</span>
+                <span class="block truncate text-[0.95rem] font-semibold tracking-tight">{{ \Illuminate\Support\Str::upper($school->name ?: config('app.name')) }}</span>
+                <span class="mt-0.5 block truncate text-[0.68rem] font-medium uppercase tracking-[0.12em] text-white/70">{{ $school->city ?: 'Kota Bandung' }}</span>
             </span>
         </a>
 
@@ -34,8 +34,8 @@
                             <button type="button" @click="sub = ! sub" :aria-expanded="sub.toString()"
                                     @class([
                                         'inline-flex items-center gap-1 rounded-md px-3 py-2 transition-colors',
-                                        'font-semibold text-merah' => $isActive,
-                                        'text-tinta hover:bg-garis-muda/60' => ! $isActive,
+                                        'bg-stabilo font-semibold text-tinta' => $isActive,
+                                        'text-white/90 hover:bg-white/10 hover:text-white' => ! $isActive,
                                     ])>
                                 {{ $item['label'] }}
                                 <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
@@ -61,8 +61,8 @@
                             <a href="{{ route($item['route']) }}"
                                @class([
                                    'rounded-md px-3 py-2 transition-colors',
-                                   'font-semibold text-merah' => $isActive,
-                                   'text-tinta hover:bg-garis-muda/60' => ! $isActive,
+                                   'bg-stabilo font-semibold text-tinta' => $isActive,
+                                   'text-white/90 hover:bg-white/10 hover:text-white' => ! $isActive,
                                ])
                                @if ($isActive) aria-current="page" @endif>
                                 {{ $item['label'] }}
@@ -74,7 +74,7 @@
         </nav>
 
         <button type="button"
-                class="inline-flex size-11 items-center justify-center rounded-md text-tinta hover:bg-garis-muda/60 lg:hidden"
+                class="inline-flex size-11 items-center justify-center rounded-md text-white hover:bg-white/10 lg:hidden"
                 @click="open = ! open"
                 :aria-expanded="open.toString()"
                 aria-controls="menu-hp">
@@ -84,12 +84,12 @@
         </button>
     </div>
 
-    <nav id="menu-hp" x-show="open" x-collapse x-cloak class="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-garis-muda lg:hidden" aria-label="Menu utama">
+    <nav id="menu-hp" x-show="open" x-collapse x-cloak class="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-white/15 bg-tinta lg:hidden" aria-label="Menu utama">
         <ul class="mx-auto max-w-6xl px-4 py-2 sm:px-6">
             @foreach ($menu as $item)
                 @if (isset($item['children']))
                     <li>
-                        <p class="px-3 pb-1 pt-3 text-sm font-semibold text-tinta-pudar">{{ $item['label'] }}</p>
+                        <p class="px-3 pb-1 pt-3 text-sm font-semibold text-white/65">{{ $item['label'] }}</p>
                         <ul>
                             @foreach ($item['children'] as $child)
                                 @php $childActive = request()->routeIs(...(array) $child['active']); @endphp
@@ -97,8 +97,8 @@
                                     <a href="{{ route($child['route']) }}"
                                        @class([
                                            'block rounded-md py-3 pe-3 ps-6 text-base',
-                                           'bg-merah-muda font-semibold text-merah' => $childActive,
-                                           'hover:bg-garis-muda/60' => ! $childActive,
+                                           'bg-stabilo font-semibold text-tinta' => $childActive,
+                                           'text-white/90 hover:bg-white/10 hover:text-white' => ! $childActive,
                                        ])
                                        @if ($childActive) aria-current="page" @endif>{{ $child['label'] }}</a>
                                 </li>
@@ -111,8 +111,8 @@
                         <a href="{{ route($item['route']) }}"
                            @class([
                                'block rounded-md px-3 py-3 text-base',
-                               'bg-merah-muda font-semibold text-merah' => $isActive,
-                               'hover:bg-garis-muda/60' => ! $isActive,
+                               'bg-stabilo font-semibold text-tinta' => $isActive,
+                               'text-white/90 hover:bg-white/10 hover:text-white' => ! $isActive,
                            ])
                            @if ($isActive) aria-current="page" @endif>
                             {{ $item['label'] }}

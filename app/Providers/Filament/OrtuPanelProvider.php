@@ -14,6 +14,7 @@ use App\Filament\Ortu\Pages\Dashboard;
 use App\Filament\Support\InitialsAvatarProvider;
 use App\Http\Middleware\EnforceSessionTimeouts;
 use App\Http\Middleware\SecurityHeaders;
+use App\Models\SchoolProfile;
 use App\Notifications\Auth\EmailOtpCode;
 use Filament\Actions\Action;
 use Filament\FontProviders\LocalFontProvider;
@@ -66,6 +67,9 @@ class OrtuPanelProvider extends PanelProvider
                 'primary' => Color::hex('#b3261e'), // merah sekolah, sama dengan website publik
             ])
             ->font('Lexend Variable', provider: LocalFontProvider::class) // dibundel di tema, tanpa request ke luar
+            ->brandLogo(fn () => view('filament.components.brand-logo'))
+            ->brandLogoHeight('2.5rem')
+            ->brandName(fn (): string => SchoolProfile::current()->name ?: config('app.name'))
             // Rasa aplikasi di HP: pindah halaman tanpa muat ulang, bisa dipasang (PWA), tab bar bawah.
             ->spa()
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.pwa-head'))

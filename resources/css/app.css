@@ -37,6 +37,16 @@
         font-feature-settings: 'ss01';
     }
 
+    .site-main h1,
+    .site-main h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        letter-spacing: -0.025em;
+    }
+
+    a {
+        transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+    }
+
     [x-cloak] {
         display: none !important;
     }
@@ -59,6 +69,168 @@
 }
 
 @layer components {
+    .site-header {
+        position: sticky;
+        isolation: isolate;
+    }
+
+    .site-header::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0 0 auto;
+        height: 3px;
+        background-color: var(--color-merah);
+        content: '';
+    }
+
+    .site-display {
+        font-family: Georgia, 'Times New Roman', serif;
+        letter-spacing: -0.035em;
+    }
+
+    .site-eyebrow {
+        @apply text-xs font-semibold uppercase tracking-[0.18em] text-merah;
+    }
+
+    .site-page-hero {
+        position: relative;
+        isolation: isolate;
+        background-color: #fff;
+    }
+
+    .site-page-hero::after {
+        position: absolute;
+        z-index: -1;
+        bottom: 0;
+        left: max(1rem, calc((100% - 72rem) / 2));
+        width: 5rem;
+        height: 3px;
+        background-color: var(--color-merah);
+        content: '';
+    }
+
+    .site-panel {
+        border: 1px solid var(--color-garis-muda);
+        border-radius: 0.75rem;
+        background-color: #fff;
+        box-shadow: 0 12px 30px -24px rgb(31 42 68 / 45%);
+    }
+
+    .site-home-hero {
+        background-color: #f8f9fc;
+    }
+
+    .site-home-slides {
+        background-color: #f8f9fc;
+    }
+
+    .site-home-stats {
+        border-bottom: 1px solid var(--color-garis-muda);
+        background-color: #fff;
+    }
+
+    .site-stat-card {
+        min-height: 20rem;
+        border: 1px solid #e8edf2;
+        border-top: 5px solid var(--color-garis);
+        border-radius: 1.25rem;
+        background-color: #fff;
+        padding: 2rem;
+        box-shadow: 0 16px 38px -30px rgb(31 42 68 / 45%);
+    }
+
+    .site-stat-icon {
+        display: flex;
+        width: 4.5rem;
+        height: 4.5rem;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #d5e7ef;
+        border-radius: 1.25rem;
+        background-color: #e8f5fb;
+        color: #0879b9;
+    }
+
+    .site-primary-button {
+        box-shadow: 0 8px 18px -10px rgb(140 29 23 / 65%);
+        transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+
+    .site-primary-button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 20px -10px rgb(140 29 23 / 70%);
+    }
+
+    .site-home-overview {
+        background-color: #f7f9fc;
+    }
+
+    .site-home-overview .site-panel {
+        border-top: 3px solid var(--color-merah);
+    }
+
+    .site-news-card {
+        display: block;
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid var(--color-garis-muda);
+        border-radius: 0.75rem;
+        background-color: #fff;
+        padding: 0.75rem;
+        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .site-news-card:hover {
+        transform: translateY(-3px);
+        border-color: rgb(61 111 182 / 45%);
+        box-shadow: 0 16px 30px -22px rgb(31 42 68 / 55%);
+    }
+
+    .site-news-card img,
+    .site-news-card > div {
+        border-radius: 0.625rem;
+    }
+
+    .site-greeting {
+        border-top: 1px solid var(--color-garis-muda);
+        background-color: #f8f9fc;
+    }
+
+    .site-home-feature {
+        border-block: 1px solid var(--color-garis-muda);
+        background-color: #fff;
+    }
+
+    .site-home-feature-item {
+        border: 1px solid var(--color-garis-muda);
+        border-left: 4px solid var(--color-merah);
+        border-radius: 0.625rem;
+        background-color: #fff;
+        padding: 1rem 1.125rem;
+    }
+
+    .site-home-gallery {
+        background-color: var(--color-tinta);
+        color: #fff;
+    }
+
+    .site-home-gallery .site-eyebrow {
+        color: var(--color-stabilo);
+    }
+
+    .site-home-gallery a {
+        color: inherit;
+    }
+
+    .site-home-location {
+        border-block: 1px solid var(--color-garis-muda);
+        background-color: #f1f4f8;
+    }
+
+    .site-footer {
+        background-color: var(--color-tinta);
+    }
+
     /* Isi artikel dari editor (sudah dibersihkan HTMLPurifier). */
     .isi-artikel {
         @apply text-[1.0625rem] leading-[1.75] text-tinta;

@@ -9,12 +9,14 @@ use App\Models\User;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\MultiFactor\MultiFactorChallenge;
 use Filament\Auth\Pages\Login as BaseLogin;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Hidden;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Unexposed;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 
@@ -26,6 +28,21 @@ use Illuminate\Validation\ValidationException;
  */
 class Login extends BaseLogin
 {
+    public function getTitle(): string|Htmlable
+    {
+        return $this->getAudienceLabel();
+    }
+
+    #[Unexposed]
+    public function getHeading(): string|Htmlable|null
+    {
+        if (filled($this->userUndertakingMultiFactorAuthentication)) {
+            return parent::getHeading();
+        }
+
+        return $this->getAudienceLabel();
+    }
+
     public function authenticate(): ?LoginResponse
     {
         $lockout = app(LoginLockout::class);
@@ -119,6 +136,13 @@ class Login extends BaseLogin
                 return $components;
             })
             ->statePath('data.multiFactor');
+    }
+
+    private function getAudienceLabel(): string
+    {
+        return Filament::getCurrentPanel()?->getId() === 'ortu'
+            ? 'Orang Tua'
+            : 'Admin, Guru/Staff';
     }
 
     private function notifyLocked(int $minutes): void

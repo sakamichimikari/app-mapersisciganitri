@@ -8,6 +8,7 @@ use App\Models\SchoolProfile;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -23,6 +24,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Paksa skema HTTPS jika diakses melalui Cloudflare Tunnel atau proksi SSL.
+        if (request()->server('HTTP_X_FORWARDED_PROTO') === 'https' || str_contains((string) request()->header('host'), 'trycloudflare.com')) {
+            URL::forceScheme('https');
+        }
+
         // Aturan password (docs 06 §1): min 10 karakter; di produksi juga dicek terhadap daftar
         // password bocor (layanan HIBP, k-anonymity). Tidak di lokal/test agar tidak butuh internet.
         Password::defaults(fn () => app()->isProduction()
