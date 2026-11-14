@@ -10,6 +10,9 @@ PHP="${PHP_BIN:-php}"
 : "${MIGRATE_DB_USERNAME:?Isi MIGRATE_DB_USERNAME (user database untuk migrasi)}"
 : "${MIGRATE_DB_PASSWORD:?Isi MIGRATE_DB_PASSWORD}"
 
+echo "==> Periksa konfigurasi produksi (sebelum situs dimatikan)"
+$PHP artisan app:preflight
+
 echo "==> Mode pemeliharaan (pengunjung melihat halaman 'sedang diperbarui')"
 $PHP artisan down --retry=60 || true
 # Bila ada langkah yang gagal, situs SENGAJA tetap dalam mode pemeliharaan (database bisa setengah
@@ -34,6 +37,9 @@ echo "==> Optimasi"
 $PHP artisan optimize
 $PHP artisan filament:optimize
 $PHP artisan storage:link || true
+
+echo "==> Periksa ulang konfigurasi produksi dengan kode baru"
+$PHP artisan app:preflight
 
 echo "==> Selesai, aplikasi dibuka kembali"
 $PHP artisan up
