@@ -56,6 +56,6 @@
                 @endforeach
             </ul>
         @endif
-        <p class="mt-3 text-xs text-gray-500">Memulihkan backup butuh password backup, APP_KEY, dan BLIND_INDEX_KEY dari amplop rahasia sekolah. Lihat Buku Panduan Operator §8.</p>
+        <p class="mt-3 text-xs text-gray-500">Memulihkan backup butuh password backup, APP_KEY, dan BLIND_INDEX_KEY dari amplop rahasia sekolah. Lihat Buku Panduan Operator, bagian "Memeriksa backup data".</p>
     </x-filament::section>
 </x-filament-panels::page>
