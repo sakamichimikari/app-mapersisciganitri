@@ -46,7 +46,7 @@ class ConfirmIdentity extends Page
 
     public function mount(): void
     {
-        if (! $this->usesAppAuthentication()) {
+        if ($this->usesEmailCode()) {
             $this->emailProvider()?->sendCode($this->user());
         }
 
@@ -55,9 +55,11 @@ class ConfirmIdentity extends Page
 
     public function getSubheading(): ?string
     {
-        return $this->usesAppAuthentication()
-            ? 'Anda akan melakukan perubahan penting. Masukkan password dan kode dari aplikasi authenticator.'
-            : 'Anda akan melakukan perubahan penting. Masukkan password dan kode yang baru kami kirim ke '.$this->maskedEmail().'.';
+        return match (true) {
+            $this->usesAppAuthentication() => 'Anda akan melakukan perubahan penting. Masukkan password dan kode dari aplikasi authenticator.',
+            $this->usesEmailCode() => 'Anda akan melakukan perubahan penting. Masukkan password dan kode yang baru kami kirim ke '.$this->maskedEmail().'.',
+            default => 'Anda akan melakukan perubahan penting. Masukkan password Anda sekali lagi.',
+        };
     }
 
     public function form(Schema $schema): Schema
@@ -72,8 +74,9 @@ class ConfirmIdentity extends Page
                     ->autocomplete('current-password'),
                 OneTimeCodeInput::make('code')
                     ->label($this->usesAppAuthentication() ? 'Kode dari aplikasi authenticator' : 'Kode dari email')
+                    ->visible(fn (): bool => $this->needsCode())
                     ->required()
-                    ->belowContent($this->usesAppAuthentication() ? null : Action::make('resend')
+                    ->belowContent(! $this->usesEmailCode() ? null : Action::make('resend')
                         ->label('Kirim ulang kode')
                         ->link()
                         ->action(function (): void {
@@ -121,12 +124,12 @@ class ConfirmIdentity extends Page
 
         $data = $this->form->getState();
 
-        if (! Hash::check($data['password'], $user->password) || ! $this->codeIsValid((string) $data['code'], $user)) {
+        if (! Hash::check($data['password'], $user->password) || ! $this->codeIsValid((string) ($data['code'] ?? ''), $user)) {
             RateLimiter::hit($limiterKey, 600);
 
-            throw ValidationException::withMessages([
-                'data.code' => 'Password atau kode tidak cocok. Periksa lagi, lalu coba sekali lagi.',
-            ]);
+            throw ValidationException::withMessages($this->needsCode()
+                ? ['data.code' => 'Password atau kode tidak cocok. Periksa lagi, lalu coba sekali lagi.']
+                : ['data.password' => 'Password tidak cocok. Periksa lagi, lalu coba sekali lagi.']);
         }
 
         RateLimiter::clear($limiterKey);
@@ -151,7 +154,25 @@ class ConfirmIdentity extends Page
                 && $provider->verifyCode($code, $user->getAppAuthenticationSecret(), shouldPreventCodeReuse: true);
         }
 
-        return (bool) $this->emailProvider()?->verifyCode($code, $user);
+        if ($this->usesEmailCode()) {
+            return (bool) $this->emailProvider()?->verifyCode($code, $user);
+        }
+
+        // OTP login dimatikan Super Admin (App\Auth\LoginOtp) dan user tidak memakai TOTP: cukup password,
+        // sama seperti saat login. Rate limit di confirm() tetap berlaku.
+        return true;
+    }
+
+    private function needsCode(): bool
+    {
+        return $this->usesAppAuthentication() || $this->usesEmailCode();
+    }
+
+    private function usesEmailCode(): bool
+    {
+        // Dari saklar langsung (bukan dari ada/tidaknya provider), supaya panel yang salah konfigurasi
+        // gagal tertutup: kode diminta, verifikasi tanpa provider selalu false.
+        return ! $this->usesAppAuthentication() && $this->user()->hasEmailAuthentication();
     }
 
     private function usesAppAuthentication(): bool

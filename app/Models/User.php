@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Audit\Auditable;
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Auth\LoginOtp;
 use App\Auth\TrustedDevices;
 use App\Notifications\Auth\EmailAddressChanged;
 use App\Notifications\Auth\PasswordChanged;
@@ -77,12 +78,6 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         ];
     }
 
-    /**
-     * OTP email wajib untuk semua user dan tidak bisa dimatikan sendiri (docs 06 §2),
-     * kecuali Super Admin yang sudah memasang TOTP: ia WAJIB memakai TOTP, jadi OTP email
-     * tidak ditawarkan lagi (mencegah "turun" ke faktor yang lebih lemah).
-     * Kolom `has_email_authentication` sengaja diabaikan.
-     */
     /** @return HasMany<TrustedDevice, $this> */
     public function trustedDevices(): HasMany
     {
@@ -160,12 +155,16 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         $this->forceFill(['status' => self::STATUS_ACTIVE])->save();
     }
 
+    /**
+     * OTP email tidak bisa dimatikan per user (kolom `has_email_authentication` sengaja diabaikan);
+     * hanya saklar global App\Auth\LoginOtp yang menentukan (docs 06 §2, 08 §11).
+     */
     public function hasEmailAuthentication(): bool
     {
-        // Selalu true: OTP email adalah faktor kedua semua akun, termasuk Super Admin (keputusan user
-        // 14 Nov 2026). Dulu Super Admin ber-TOTP tidak mendapat OTP email; itu sumber celah SEC-01
-        // (login via /ortu tanpa faktor kedua), jadi tidak ada lagi akun yang "turun" ke nol faktor.
-        return true;
+        // Satu saklar global untuk SEMUA akun di kedua panel, termasuk Super Admin (App\Auth\LoginOtp,
+        // keputusan user 14 Nov 2026; default mati). Jangan membuat pengecualian per akun/role/panel:
+        // SEC-01 dulu muncul karena satu jenis akun bisa masuk lewat /ortu tanpa faktor kedua.
+        return app(LoginOtp::class)->enabled();
     }
 
     /**

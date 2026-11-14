@@ -52,7 +52,8 @@ class AdminPanelProvider extends PanelProvider
             ->strictAuthorization()
             // Staf: OTP email untuk semua akun, termasuk Super Admin (keputusan user 14 Nov 2026). TOTP
             // (dengan kode pemulihan) hanya opsional untuk guru; tidak ditawarkan ke Super Admin
-            // (SchoolAppAuthentication). Tidak ada akun yang boleh masuk tanpa faktor kedua.
+            // (SchoolAppAuthentication). OTP email bisa dimatikan untuk SEMUA akun sekaligus oleh Super Admin
+            // (App\Auth\LoginOtp, default mati); tidak ada pengecualian per akun/role/panel.
             ->multiFactorAuthentication([
                 SchoolAppAuthentication::make()->recoverable(),
                 SchoolEmailAuthentication::make()

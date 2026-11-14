@@ -53,8 +53,8 @@ class OrtuPanelProvider extends PanelProvider
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             // Ortu: cukup OTP email (docs 06 §2). Masa berlaku 5 menit (default Filament 4).
             // SEC-01: kedua panel memakai guard dan sesi yang sama, jadi setiap akun HARUS punya faktor
-            // kedua di sini juga. OTP email berlaku untuk semua akun (User::hasEmailAuthentication selalu
-            // true); TOTP opsional dan tidak ditawarkan ke Super Admin (SchoolAppAuthentication).
+            // kedua di sini juga. OTP email mengikuti satu saklar global untuk semua akun (App\Auth\LoginOtp,
+            // sama dengan panel admin); TOTP opsional dan tidak ditawarkan ke Super Admin (SchoolAppAuthentication).
             ->multiFactorAuthentication([
                 SchoolAppAuthentication::make()->recoverable(),
                 SchoolEmailAuthentication::make()

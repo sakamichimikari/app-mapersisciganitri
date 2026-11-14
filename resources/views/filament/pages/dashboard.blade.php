@@ -14,6 +14,17 @@
         <p class="text-sm text-gray-600 dark:text-gray-300">{{ now()->translatedFormat('l, j F Y') }}</p>
     </div>
 
+    @if ($this->otpOffWarning())
+        <div class="flex items-start gap-3 rounded-2xl border border-danger-200 bg-danger-50 p-4 text-sm text-danger-800 dark:border-danger-500/30 dark:bg-danger-500/10 dark:text-danger-300">
+            <x-filament::icon icon="heroicon-o-exclamation-triangle" class="mt-0.5 size-5 shrink-0" />
+            <p>
+                <span class="font-semibold">Kode verifikasi (OTP) login sedang mati.</span>
+                Semua akun masuk hanya dengan password. Nyalakan sebelum data siswa asli dimasukkan.
+                <a href="{{ \App\Filament\Pages\SecuritySettings::getUrl() }}" wire:navigate class="font-semibold underline">Buka Pengaturan keamanan</a>
+            </p>
+        </div>
+    @endif
+
     @if (empty($tiles))
         <x-filament::section>
             <p class="text-sm text-gray-600 dark:text-gray-300">Belum ada menu untuk akun Anda. Hubungi operator sekolah bila Anda seharusnya punya akses.</p>

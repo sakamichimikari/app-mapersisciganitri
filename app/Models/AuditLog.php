@@ -77,6 +77,8 @@ class AuditLog extends Model
             'guardian.activated' => 'Akun portal orang tua diaktifkan',
             'change_request.approved' => 'Pengajuan perubahan data disetujui',
             'change_request.exported' => 'Ekspor perubahan untuk Dapodik',
+            'security.login_otp_enabled' => 'OTP login dinyalakan',
+            'security.login_otp_disabled' => 'OTP login dimatikan',
         ];
     }
 

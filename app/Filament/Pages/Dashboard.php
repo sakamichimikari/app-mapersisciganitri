@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Auth\LoginOtp;
 use App\Filament\Resources\Announcements\AnnouncementResource;
 use App\Filament\Resources\ChangeRequests\ChangeRequestResource;
 use App\Filament\Resources\ContactMessages\ContactMessageResource;
@@ -24,6 +25,12 @@ class Dashboard extends BaseDashboard
     protected static ?string $navigationLabel = 'Beranda';
 
     protected string $view = 'filament.pages.dashboard';
+
+    /** Peringatan untuk Super Admin selama OTP login mati (keputusan user 14 Nov 2026). */
+    public function otpOffWarning(): bool
+    {
+        return SecuritySettings::canAccess() && ! app(LoginOtp::class)->enabled();
+    }
 
     public function greeting(): string
     {

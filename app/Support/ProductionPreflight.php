@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Auth\LoginOtp;
+
 /**
  * Pemeriksaan konfigurasi sebelum/ sesudah deploy (SEC-28). Default `.env.example` sengaja aman untuk
  * pengembangan (debug, mailer log, cookie tanpa Secure); satu baris yang terlupa di produksi langsung
@@ -74,5 +76,25 @@ class ProductionPreflight
         }
 
         return $problems;
+    }
+
+    /**
+     * Peringatan: dilaporkan, tetapi TIDAK menggagalkan preflight/deploy (keputusan Super Admin yang sah).
+     *
+     * @return list<string>
+     */
+    public function warnings(): array
+    {
+        if (! app()->isProduction()) {
+            return [];
+        }
+
+        $warnings = [];
+
+        if (! app(LoginOtp::class)->enabled()) {
+            $warnings[] = 'OTP email saat login MATI: semua akun (termasuk Super Admin) masuk hanya dengan password. Nyalakan sebelum data siswa asli dimasukkan (panel: Sistem > Pengaturan keamanan, atau php artisan app:login-otp on).';
+        }
+
+        return $warnings;
     }
 }
