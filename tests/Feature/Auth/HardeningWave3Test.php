@@ -4,8 +4,11 @@ namespace Tests\Feature\Auth;
 
 use App\Academic\ChangeRequests;
 use App\Auth\LoginLockout;
+use App\Filament\Account\EditProfile;
+use App\Filament\Ortu\Pages\RequestDataChange;
 use App\Filament\Resources\Albums\Pages\CreateAlbum;
 use App\Filament\Resources\ChangeRequests\ChangeRequestResource;
+use App\Filament\Support\InitialsAvatarProvider;
 use App\Http\Middleware\EnforceSessionTimeouts;
 use App\Models\Album;
 use App\Models\AuditLog;
@@ -409,6 +412,76 @@ class HardeningWave3Test extends TestCase
         })->sort()->values()->all();
 
         $this->assertSame([800, 1000, 1600], $widths, 'Foto 2400px dikecilkan ke 1600; yang lebih kecil tidak diperbesar.');
+    }
+
+    // ---- Temuan uji browser (14 Nov 2026) ---------------------------------------------------------------
+
+    public function test_csp_allows_blob_workers_but_no_longer_arbitrary_remote_images(): void
+    {
+        $csp = $this->get('/admin/login')->headers->get('Content-Security-Policy-Report-Only');
+
+        $this->assertStringContainsString("worker-src 'self' blob:", $csp, 'FilePond memakai Web Worker dari blob:.');
+        $this->assertStringContainsString("img-src 'self' data: blob:", $csp);
+        $this->assertStringNotContainsString('img-src \'self\' data: blob: https:', $csp);
+    }
+
+    public function test_default_avatar_is_generated_locally_without_third_party_requests(): void
+    {
+        $user = User::factory()->make(['name' => 'Cindy Ifa Sudiati']);
+
+        $avatar = (new InitialsAvatarProvider)->get($user);
+
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $avatar);
+        $this->assertStringNotContainsString('ui-avatars.com', $avatar);
+        $this->assertStringContainsString('>CI<', base64_decode(substr($avatar, strlen('data:image/svg+xml;base64,'))));
+
+        $this->assertSame(InitialsAvatarProvider::class, Filament::getPanel('admin')->getDefaultAvatarProvider());
+        $this->assertSame(InitialsAvatarProvider::class, Filament::getPanel('ortu')->getDefaultAvatarProvider());
+    }
+
+    public function test_avatar_initials_cannot_inject_markup(): void
+    {
+        $avatar = (new InitialsAvatarProvider)->get(User::factory()->make(['name' => '<script>alert(1)</script> Budi']));
+
+        $svg = base64_decode(substr($avatar, strlen('data:image/svg+xml;base64,')));
+        $this->assertStringNotContainsString('<script', $svg);
+    }
+
+    public function test_profile_hides_the_empty_two_factor_section_for_super_admin_only(): void
+    {
+        Filament::setCurrentPanel('admin');
+
+        $superAdmin = Livewire::actingAs($this->admin)->test(EditProfile::class)->instance();
+        $this->assertNull($superAdmin->getMultiFactorAuthenticationContentComponent(), 'Super Admin tidak punya yang bisa diatur.');
+
+        $teacher = Livewire::actingAs($this->homeroom)->test(EditProfile::class)->instance();
+        $this->assertNotNull($teacher->getMultiFactorAuthenticationContentComponent(), 'Guru boleh mengaktifkan authenticator.');
+    }
+
+    public function test_change_request_attachment_photos_lose_their_exif_and_gps(): void
+    {
+        Storage::fake('local');
+        Filament::setCurrentPanel('ortu');
+
+        $jpeg = $this->jpeg(600, 400);
+        $payload = "Exif\0\0GPSLatitudeRef=S;Make=UjiKamera;RAHASIA-RUMAH";
+        $dirty = substr($jpeg, 0, 2)."\xFF\xE1".pack('n', strlen($payload) + 2).$payload.substr($jpeg, 2);
+
+        Livewire::actingAs($this->parent)
+            ->test(RequestDataChange::class, ['student' => $this->child->ulid])
+            ->set('data.student.address', 'Jl. Kenanga No. 9')
+            ->set('data.attachment', UploadedFile::fake()->createWithContent('kk.jpg', $dirty))
+            ->call('submit')
+            ->assertHasNoErrors();
+
+        $request = ChangeRequest::latest('id')->first();
+        $this->assertNotNull($request?->attachment, 'Lampiran harus tersimpan.');
+        $stored = Storage::disk('local')->get($request->attachment);
+
+        $this->assertStringNotContainsString('GPSLatitude', $stored);
+        $this->assertStringNotContainsString('UjiKamera', $stored);
+        $this->assertStringNotContainsString('RAHASIA-RUMAH', $stored);
+        $this->assertSame(600, getimagesizefromstring($stored)[0]);
     }
 
     public function test_corrupt_upload_shows_a_validation_error_instead_of_crashing(): void

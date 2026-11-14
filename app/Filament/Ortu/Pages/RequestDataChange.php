@@ -7,8 +7,10 @@ use App\Models\ChangeRequest;
 use App\Models\Guardian;
 use App\Models\Student;
 use App\Models\User;
+use App\Support\ImageSanitizer;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -22,7 +24,10 @@ use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Unexposed;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use RuntimeException;
 
 /**
  * Pengajuan perubahan data oleh orang tua (docs 03 §2). Hanya field di ChangeRequest::ALLOWED;
@@ -104,7 +109,26 @@ class RequestDataChange extends Page
                     // SEC-40: nilai dari browser tidak boleh diisi path file lain di disk privat (mis. backup).
                     ->preventFilePathTampering()
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])
-                    ->maxSize(4096),
+                    ->maxSize(4096)
+                    // SEC-23 (temuan uji browser): foto KK juga digambar ulang di server, jadi EXIF/GPS rumah
+                    // keluarga hilang. Lebar 2000 px dipertahankan supaya tulisan di KK tetap terbaca. PDF
+                    // disimpan apa adanya (tidak ada pemrosesan PDF di server).
+                    ->saveUploadedFileUsing(function (BaseFileUpload $component, TemporaryUploadedFile $file): ?string {
+                        if (! str_starts_with((string) $file->getMimeType(), 'image/')) {
+                            return $component->saveUploadedFile($file);
+                        }
+
+                        try {
+                            $bytes = ImageSanitizer::clean($file->get(), (string) $file->getMimeType(), 2000);
+                        } catch (RuntimeException $exception) {
+                            throw ValidationException::withMessages([$component->getStatePath() => $exception->getMessage()]);
+                        }
+
+                        $path = trim($component->getDirectory().'/'.$component->getUploadedFileNameForStorage($file), '/');
+                        $component->getDisk()->put($path, $bytes, 'private');
+
+                        return $path;
+                    }),
             ]),
         ]);
     }

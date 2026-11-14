@@ -61,7 +61,12 @@ class SecurityHeaders
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com",
             "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: blob: https:",
+            // Tanpa `https:` umum: gambar hanya dari situs ini (avatar inisial lokal berupa data-URI).
+            // Gambar eksternal di isi berita (mis. pixel pelacak pihak ketiga) ikut terblokir.
+            "img-src 'self' data: blob:",
+            // Plugin pengecil gambar FilePond memakai Web Worker dari blob: (temuan uji browser: tanpa ini
+            // `new Worker(blob:)` diblokir di mode enforce dan unggah foto rusak). Jatuh ke script-src bila tidak ada.
+            "worker-src 'self' blob:",
             "font-src 'self' data:",
             "connect-src 'self' https://challenges.cloudflare.com",
             'frame-src https://challenges.cloudflare.com',

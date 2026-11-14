@@ -10,6 +10,7 @@ use App\Filament\Account\EditProfile;
 use App\Filament\Auth\Login;
 use App\Filament\Auth\RequestPasswordReset;
 use App\Filament\Pages\Dashboard;
+use App\Filament\Support\InitialsAvatarProvider;
 use App\Http\Middleware\EnforceSessionTimeouts;
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\SchoolProfile;
@@ -45,6 +46,8 @@ class AdminPanelProvider extends PanelProvider
             // Lupa password: jawaban seragam (tanpa bocoran akun terdaftar), tautan 30 menit (docs 06 §2).
             ->passwordReset(RequestPasswordReset::class)
             ->profile(EditProfile::class)
+            // Avatar inisial lokal: bawaan Filament memuat gambar dari ui-avatars.com (nama terkirim ke pihak ketiga).
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
             // SEC-19: model tanpa policy ditolak (bukan diizinkan diam-diam) di panel admin.
             ->strictAuthorization()
             // Staf: OTP email untuk semua akun, termasuk Super Admin (keputusan user 14 Nov 2026). TOTP

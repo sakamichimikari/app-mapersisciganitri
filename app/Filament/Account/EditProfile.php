@@ -3,8 +3,10 @@
 namespace App\Filament\Account;
 
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
+use Filament\Support\Components\Attributes\Unexposed;
 use Illuminate\Database\Eloquent\Model;
 use SensitiveParameter;
 
@@ -16,6 +18,19 @@ use SensitiveParameter;
  */
 class EditProfile extends BaseEditProfile
 {
+    /**
+     * Bagian "Autentikasi dua faktor" disembunyikan bila tidak ada yang bisa diatur pengguna ini. Untuk
+     * Super Admin (OTP email saja, tanpa authenticator) bagian itu sebelumnya tampil sebagai kotak kosong.
+     */
+    #[Unexposed]
+    public function getMultiFactorAuthenticationContentComponent(): ?Component
+    {
+        $manageable = collect(Filament::getMultiFactorAuthenticationProviders())
+            ->contains(fn ($provider): bool => $provider->getActions() !== []);
+
+        return $manageable ? parent::getMultiFactorAuthenticationContentComponent() : null;
+    }
+
     protected function getEmailFormComponent(): Component
     {
         return TextInput::make('email')

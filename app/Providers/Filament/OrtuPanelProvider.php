@@ -11,6 +11,7 @@ use App\Filament\Auth\Login;
 use App\Filament\Auth\RequestPasswordReset;
 use App\Filament\Ortu\Pages\ActivateAccount;
 use App\Filament\Ortu\Pages\Dashboard;
+use App\Filament\Support\InitialsAvatarProvider;
 use App\Http\Middleware\EnforceSessionTimeouts;
 use App\Http\Middleware\SecurityHeaders;
 use App\Notifications\Auth\EmailOtpCode;
@@ -48,6 +49,8 @@ class OrtuPanelProvider extends PanelProvider
                 ->middleware('throttle:30,1')
                 ->name('aktivasi'))
             ->profile(EditProfile::class)
+            // Avatar inisial lokal: bawaan Filament memuat gambar dari ui-avatars.com (nama terkirim ke pihak ketiga).
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
             // Ortu: cukup OTP email (docs 06 §2). Masa berlaku 5 menit (default Filament 4).
             // SEC-01: kedua panel memakai guard dan sesi yang sama, jadi setiap akun HARUS punya faktor
             // kedua di sini juga. OTP email berlaku untuk semua akun (User::hasEmailAuthentication selalu
