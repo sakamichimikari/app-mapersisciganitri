@@ -2,10 +2,16 @@
 
 namespace App\Filament\Support;
 
+use App\Support\ImageSanitizer;
+use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use RuntimeException;
 
 /** Field yang dipakai berulang di CMS, supaya aturan upload & editor seragam. */
 final class Fields
@@ -28,7 +34,26 @@ final class Fields
             ->imageResizeMode('contain')
             ->imageResizeTargetWidth((string) $width)
             ->imageResizeUpscale(false)
-            ->getUploadedFileNameForStorageUsing(fn ($file): string => Str::random(32).'.'.$file->guessExtension());
+            ->getUploadedFileNameForStorageUsing(fn ($file): string => Str::random(32).'.'.$file->guessExtension())
+            // SEC-23: gambar digambar ulang di server (EXIF/GPS dan data tersisip dibuang). Callback ini
+            // dipanggil satu file per satu, jadi unggahan banyak foto (galeri, maks. 60) hanya memegang
+            // satu gambar di memori pada satu waktu.
+            ->saveUploadedFileUsing(function (BaseFileUpload $component, TemporaryUploadedFile $file) use ($width): ?string {
+                if (! $file->exists()) {
+                    return null;
+                }
+
+                try {
+                    $bytes = ImageSanitizer::clean($file->get(), (string) $file->getMimeType(), $width);
+                } catch (RuntimeException $exception) {
+                    throw ValidationException::withMessages([$component->getStatePath() => $exception->getMessage()]);
+                }
+
+                $path = trim($component->getDirectory().'/'.$component->getUploadedFileNameForStorage($file), '/');
+                $component->getDisk()->put($path, $bytes, $component->getVisibility() === 'public' ? 'public' : 'private');
+
+                return $path;
+            });
 
         return $ratio ? $field->imageEditorAspectRatios([$ratio])->imageCropAspectRatio($ratio) : $field;
     }
@@ -48,7 +73,20 @@ final class Fields
             ->fileAttachmentsDirectory($attachmentsDirectory)
             ->fileAttachmentsVisibility('public')
             ->fileAttachmentsAcceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-            ->fileAttachmentsMaxSize(4096);
+            ->fileAttachmentsMaxSize(4096)
+            // SEC-23: foto di dalam isi berita/halaman juga dibersihkan (foto dari HP membawa GPS).
+            ->saveUploadedFileAttachmentUsing(function (TemporaryUploadedFile $file) use ($attachmentsDirectory): string {
+                try {
+                    $bytes = ImageSanitizer::clean($file->get(), (string) $file->getMimeType(), 1600);
+                } catch (RuntimeException $exception) {
+                    throw ValidationException::withMessages(['file' => $exception->getMessage()]);
+                }
+
+                $path = trim($attachmentsDirectory, '/').'/'.Str::random(32).'.'.$file->guessExtension();
+                Storage::disk('public')->put($path, $bytes, 'public');
+
+                return $path;
+            });
     }
 
     /** Slug URL: otomatis dari judul bila dikosongkan. */

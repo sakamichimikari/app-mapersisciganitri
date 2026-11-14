@@ -88,7 +88,13 @@ class ActivateAccount extends SimplePage
     public function sendOtp(): void
     {
         $invitation = $this->invitation() ?? abort(404);
+
+        // SEC-45: method publik Livewire bisa dipanggil langsung dari browser. Tanpa guard ini siapa pun
+        // yang memegang tautan undangan bisa memicu email OTP ke wali tanpa lebih dulu memasukkan kode undangan.
+        abort_unless($this->step === 'otp', 403);
+
         $limiter = 'activation-otp-send:'.$invitation->id;
+        $hourly = 'activation-otp-hourly:'.$invitation->id;
 
         if (RateLimiter::tooManyAttempts($limiter, 1)) {
             $this->addError('otp', 'Kode baru bisa diminta lagi dalam '.RateLimiter::availableIn($limiter).' detik.');
@@ -96,7 +102,15 @@ class ActivateAccount extends SimplePage
             return;
         }
 
+        if (RateLimiter::tooManyAttempts($hourly, 5)) {
+            $this->addError('otp', 'Terlalu banyak permintaan kode. Coba lagi dalam satu jam, atau minta undangan baru kepada wali kelas.');
+
+            return;
+        }
+
         RateLimiter::hit($limiter, 60);
+        RateLimiter::hit($hourly, 3600);
+        Cache::forget($this->otpKey($invitation).':attempts');
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         Cache::put($this->otpKey($invitation), ['hash' => Hash::make($otp), 'attempts' => 0], now()->addMinutes(5));
 
@@ -111,15 +125,25 @@ class ActivateAccount extends SimplePage
 
         $state = Cache::get($this->otpKey($invitation));
 
-        if (! $state || $state['attempts'] >= 5 || ! Hash::check(preg_replace('/\D/', '', $this->otp), $state['hash'])) {
-            if ($state) {
-                Cache::put($this->otpKey($invitation), [...$state, 'attempts' => $state['attempts'] + 1], now()->addMinutes(5));
-            }
+        // SEC-12/45: percobaan dihitung ATOMIK sebelum kode diperiksa (permintaan paralel tidak bisa lolos
+        // dari batas 5 per kode), dan total kegagalan per undangan dibatasi 15 per hari walau kode diminta ulang.
+        $attemptsKey = $this->otpKey($invitation).':attempts';
+        Cache::add($attemptsKey, 0, now()->addMinutes(5));
+        $attempts = (int) Cache::increment($attemptsKey);
+        $dailyKey = 'activation-otp-fail:'.$invitation->id;
+
+        if (RateLimiter::tooManyAttempts($dailyKey, 15)) {
+            throw ValidationException::withMessages(['otp' => 'Terlalu banyak percobaan. Mintalah undangan baru kepada wali kelas.']);
+        }
+
+        if (! $state || $attempts > 5 || ! Hash::check(preg_replace('/\D/', '', $this->otp), $state['hash'])) {
+            RateLimiter::hit($dailyKey, 86400);
 
             throw ValidationException::withMessages(['otp' => 'Kode verifikasi salah atau sudah kedaluwarsa. Tekan "Kirim ulang kode" bila perlu.']);
         }
 
         Cache::forget($this->otpKey($invitation));
+        Cache::forget($attemptsKey);
         $existing = User::where('email', $invitation->email)->first();
 
         if ($existing) {

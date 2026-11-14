@@ -40,20 +40,40 @@ class LoginLockout
         return max(1, (int) ceil(RateLimiter::availableIn($this->ipKey($ip)) / 60));
     }
 
-    public function recordFailure(?User $user, string $ip): void
+    /**
+     * Email yang tidak terdaftar diperlakukan SAMA seperti akun asli (SEC-13): setelah 10 kegagalan ia
+     * "terkunci" dengan pesan yang sama. Tanpa ini, pesan "terlalu banyak percobaan" hanya muncul untuk
+     * email terdaftar dan bisa dipakai menebak email mana yang punya akun.
+     */
+    public function isUnknownEmailLocked(string $email): bool
+    {
+        return RateLimiter::tooManyAttempts($this->emailKey($email), self::MAX_FAILURES);
+    }
+
+    public function minutesUntilUnknownEmailUnlocked(string $email): int
+    {
+        return max(1, (int) ceil(RateLimiter::availableIn($this->emailKey($email)) / 60));
+    }
+
+    public function recordFailure(?User $user, string $ip, ?string $email = null): void
     {
         RateLimiter::hit($this->ipKey($ip), self::LOCK_MINUTES * 60);
 
         if (! $user) {
+            if (filled($email)) {
+                RateLimiter::hit($this->emailKey($email), self::LOCK_MINUTES * 60);
+            }
+
             return;
         }
 
+        // Penghitung atomik (SEC-12): `Cache::get` lalu `put` membuat permintaan paralel membaca angka yang
+        // sama, sehingga satu rentetan percobaan bisa melewati batas berkali-kali.
         $key = $this->userKey($user);
-        $failures = (int) Cache::get($key, 0) + 1;
+        Cache::add($key, 0, now()->addHour());
+        $failures = (int) Cache::increment($key);
 
         if ($failures < self::MAX_FAILURES) {
-            Cache::put($key, $failures, now()->addHour());
-
             return;
         }
 
@@ -80,6 +100,11 @@ class LoginLockout
     private function userKey(User $user): string
     {
         return "school:auth:failures:user:{$user->getKey()}";
+    }
+
+    private function emailKey(string $email): string
+    {
+        return 'school:auth:failures:email:'.hash('sha256', mb_strtolower(trim($email)));
     }
 
     private function ipKey(string $ip): string

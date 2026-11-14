@@ -31,7 +31,15 @@ final class SensitiveData
             throw new RuntimeException('BLIND_INDEX_KEY belum diisi di .env (lihat 12-HOW-TO-RUN.md di repo docs).');
         }
 
-        return hash_hmac('sha256', $normalized, base64_decode($key, true) ?: $key);
+        $raw = base64_decode($key, true) ?: $key;
+
+        // SEC-33: ruang NIK sempit (kode wilayah + tanggal lahir), jadi kunci lemah membuat blind index
+        // di dump database mudah ditebak. Di produksi kunci wajib minimal 32 byte acak.
+        if (app()->isProduction() && strlen($raw) < 32) {
+            throw new RuntimeException('BLIND_INDEX_KEY terlalu pendek: gunakan 32 byte acak (php -r "echo base64_encode(random_bytes(32));").');
+        }
+
+        return hash_hmac('sha256', $normalized, $raw);
     }
 
     /** "3273010101010001" → "3273••••••••0001". */

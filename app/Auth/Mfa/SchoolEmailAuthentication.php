@@ -75,9 +75,13 @@ class SchoolEmailAuthentication extends EmailAuthentication
             return false;
         }
 
+        // SEC-12: percobaan dihitung ATOMIK dan SEBELUM kode diperiksa. Dulu membaca dulu, memeriksa, lalu
+        // menulis; sekelompok permintaan paralel semuanya membaca angka lama dan semuanya sempat menebak.
         $attemptsKey = $this->attemptsKey($user);
+        Cache::add($attemptsKey, 0, now()->addMinutes($this->getCodeExpiryMinutes() + 1));
+        $attempts = (int) Cache::increment($attemptsKey);
 
-        if ((int) Cache::get($attemptsKey, 0) >= self::MAX_ATTEMPTS_PER_CODE) {
+        if ($attempts > self::MAX_ATTEMPTS_PER_CODE) {
             return false;
         }
 
@@ -86,9 +90,6 @@ class SchoolEmailAuthentication extends EmailAuthentication
 
             return true;
         }
-
-        $attempts = (int) Cache::get($attemptsKey, 0) + 1;
-        Cache::put($attemptsKey, $attempts, now()->addMinutes($this->getCodeExpiryMinutes() + 1));
 
         if ($attempts >= self::MAX_ATTEMPTS_PER_CODE) {
             // Kode hangus: user harus meminta kode baru.

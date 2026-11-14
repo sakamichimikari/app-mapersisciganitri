@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\ChangeRequests;
 
 use App\Academic\ChangeRequests;
+use App\Audit\AuditLogger;
+use App\Auth\SudoMode;
 use App\Filament\Resources\ChangeRequests\Pages\ListChangeRequests;
 use App\Filament\Resources\ChangeRequests\Pages\ViewChangeRequest;
 use App\Models\ChangeRequest;
@@ -141,12 +143,32 @@ class ChangeRequestResource extends Resource
 
     public static function attachmentAction(): Action
     {
-        return Action::make('attachment')
-            ->label('Unduh lampiran')
-            ->icon(Heroicon::OutlinedPaperClip)
-            ->color('gray')
-            ->visible(fn (ChangeRequest $record) => filled($record->attachment) && Storage::disk('local')->exists($record->attachment))
-            ->action(fn (ChangeRequest $record) => Storage::disk('local')->download($record->attachment, 'lampiran-pengajuan-'.$record->id.'.'.pathinfo($record->attachment, PATHINFO_EXTENSION), ['Cache-Control' => 'no-store']));
+        // SEC-16: lampiran (foto KK) memuat NIK seluruh keluarga. Hanya verifikator pengajuan itu (wali
+        // kelas anak) atau penyetuju yang boleh mengunduh, wajib konfirmasi identitas, dan tiap unduhan
+        // dicatat di audit log. Dulu cukup bisa membuka record (mis. guru mapel, kepsek), tanpa jejak.
+        return SudoMode::guard(
+            Action::make('attachment')
+                ->label('Unduh lampiran')
+                ->icon(Heroicon::OutlinedPaperClip)
+                ->color('gray')
+                ->visible(fn (ChangeRequest $record) => self::mayDownloadAttachment($record) && filled($record->attachment) && Storage::disk('local')->exists($record->attachment))
+                ->action(function (ChangeRequest $record) {
+                    abort_unless(self::mayDownloadAttachment($record), 403);
+
+                    app(AuditLogger::class)->record('change_request.attachment_downloaded', $record->student, ['pengajuan' => $record->id]);
+
+                    return Storage::disk('local')->download($record->attachment, 'lampiran-pengajuan-'.$record->id.'.'.pathinfo($record->attachment, PATHINFO_EXTENSION), ['Cache-Control' => 'no-store']);
+                }),
+        );
+    }
+
+    /** Verifikator pengajuan itu, atau pemegang izin persetujuan. */
+    public static function mayDownloadAttachment(ChangeRequest $record): bool
+    {
+        $user = Filament::auth()->user();
+
+        return $user instanceof User
+            && (app(ChangeRequests::class)->canVerify($user, $record) || $user->can('Approve:ChangeRequest'));
     }
 
     public static function getPages(): array

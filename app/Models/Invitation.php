@@ -3,13 +3,15 @@
 namespace App\Models;
 
 use App\Audit\Auditable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Undangan akun portal orang tua. Token & kode hanya tersimpan sebagai hash. */
 class Invitation extends Model
 {
-    use Auditable;
+    use Auditable, MassPrunable;
 
     public const VALID_DAYS = 7;
 
@@ -37,6 +39,18 @@ class Invitation extends Model
             'sent_at' => 'datetime',
             'accepted_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Retensi (SEC-31, 08 §5): undangan yang tidak pernah dipakai (belum/ tidak diterima) dan sudah
+     * kedaluwarsa lebih dari 30 hari dihapus: baris itu memuat email ortu dan hash token/kode.
+     * Undangan yang sudah diterima dipertahankan sebagai riwayat aktivasi.
+     *
+     * @return Builder<Invitation>
+     */
+    public function prunable(): Builder
+    {
+        return static::where('status', '!=', 'diterima')->where('expires_at', '<', now()->subDays(30));
     }
 
     public function guardian(): BelongsTo

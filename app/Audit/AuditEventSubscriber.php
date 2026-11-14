@@ -36,6 +36,12 @@ class AuditEventSubscriber
         }
 
         $user = $event->user;
+
+        // Titik awal batas mutlak 12 jam dan idle timeout sesi (SEC-11, EnforceSessionTimeouts).
+        if (request()->hasSession()) {
+            session()->put(['auth.login_at' => now()->getTimestamp(), 'auth.last_seen' => now()->getTimestamp()]);
+        }
+
         $uaHash = request()->userAgent() ? hash('sha256', request()->userAgent()) : null;
 
         $hasPreviousLogin = AuditLog::where('actor_id', $user->getKey())->where('action', 'auth.login')->exists();

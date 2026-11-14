@@ -6,6 +6,9 @@ use App\Backup\OffsiteBackup;
 use App\Models\AuditLog;
 use App\Models\ChangeRequest;
 use App\Models\ContactMessage;
+use App\Models\Invitation;
+use App\Support\PrivateFileSweeper;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
 
@@ -24,7 +27,12 @@ Schedule::call(fn () => app(GuardianInvitations::class)->sendQueued())
 
 // Retensi: audit log > 2 tahun (keputusan #13) dan pesan kontak > 1 tahun (06 §4, janji di kebijakan
 // privasi). SEC-26: ContactMessage::prunable() sudah ada tetapi sebelumnya tidak pernah dijadwalkan.
-Schedule::command('model:prune', ['--model' => [AuditLog::class, ContactMessage::class]])->daily()->at('02:30');
+Schedule::command('model:prune', ['--model' => [AuditLog::class, ContactMessage::class, Invitation::class]])->daily()->at('02:30');
+
+// File lampiran pengajuan yang tidak dirujuk baris mana pun (mis. unggahan lalu formulir ditinggalkan,
+// atau pengajuan terhapus) dibuang setelah 1 hari (SEC-27): isinya foto KK dengan NIK keluarga.
+Schedule::call(fn () => app(PrivateFileSweeper::class)->sweepChangeRequestAttachments())
+    ->name('bersihkan-lampiran-yatim')->daily()->at('02:52');
 
 // Backup harian terenkripsi (docs 06 §4): hapus yang > 30 hari, buat baru, lalu cek kesehatan
 // (email ke BACKUP_NOTIFICATION_EMAIL hanya bila gagal / backup terlalu tua).
@@ -57,6 +65,11 @@ Schedule::call(function (): void {
             $request->update(['attachment' => null]);
         });
 })->name('hapus-lampiran-pengajuan')->daily()->at('02:55');
+
+// Pemeriksaan konfigurasi keamanan produksi tiap hari (SEC-28); kegagalan dicatat sebagai critical di log
+// (tanpa data pribadi) supaya satu baris .env yang salah tidak berlalu tanpa jejak.
+Schedule::command('app:preflight')->daily()->at('06:00')
+    ->onFailure(fn () => Log::critical('Preflight keamanan produksi GAGAL. Jalankan "php artisan app:preflight" untuk daftar masalahnya.'));
 
 // Bersihkan token reset password yang kedaluwarsa.
 Schedule::command('auth:clear-resets')->daily()->at('02:40');

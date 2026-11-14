@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Peserta didik (docs 05 §2). NIK & No. KK terenkripsi (cast `encrypted`) + blind index NIK
@@ -31,7 +32,12 @@ class Student extends Model
 
     protected $hidden = ['nik', 'nik_bidx', 'family_card_number'];
 
-    protected array $auditSensitive = ['nik', 'family_card_number', 'address', 'rt', 'rw'];
+    // SEC-32: identitas anak lainnya juga hanya dicatat sebagai NAMA field (audit log disimpan 2 tahun dan
+    // dibaca banyak admin); nama siswa sengaja tetap tampil supaya catatan bisa dipahami.
+    protected array $auditSensitive = [
+        'nik', 'family_card_number', 'address', 'rt', 'rw',
+        'birth_date', 'birth_place', 'religion', 'nisn', 'nis', 'village', 'district', 'photo',
+    ];
 
     protected array $auditExclude = ['nik_bidx'];
 
@@ -60,6 +66,21 @@ class Student extends Model
 
             if ($student->isDirty('status')) {
                 $student->status_changed_on = now();
+            }
+        });
+
+        // SEC-27: foto anak dan lampiran pengajuan (foto KK, memuat NIK seluruh keluarga) ada di disk
+        // privat. FK `cascadeOnDelete` menghapus baris pengajuan langsung di database tanpa event model,
+        // jadi filenya harus dihapus di sini, SEBELUM baris hilang, kalau tidak jadi file yatim permanen
+        // yang ikut ke setiap backup.
+        static::deleting(function (Student $student): void {
+            $disk = Storage::disk('local');
+
+            ChangeRequest::where('student_id', $student->getKey())->whereNotNull('attachment')->pluck('attachment')
+                ->each(fn (string $path) => $disk->delete($path));
+
+            if (filled($student->photo)) {
+                $disk->delete($student->photo);
             }
         });
     }

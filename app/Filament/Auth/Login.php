@@ -46,6 +46,14 @@ class Login extends BaseLogin
             return null;
         }
 
+        // Email yang tidak terdaftar "terkunci" dengan pesan yang sama (SEC-13), supaya pesan itu tidak
+        // membocorkan email mana yang punya akun.
+        if ($user === null && is_string($email) && $lockout->isUnknownEmailLocked($email)) {
+            $this->notifyLocked($lockout->minutesUntilUnknownEmailUnlocked($email));
+
+            return null;
+        }
+
         // Benar hanya jika panggilan ini adalah pengiriman kode MFA (bukan langkah password).
         $isAnsweringChallenge = filled($this->userUndertakingMultiFactorAuthentication);
         $rememberDevice = (bool) Arr::get($this->data, 'multiFactor.rememberDevice', false);
@@ -53,7 +61,7 @@ class Login extends BaseLogin
         try {
             $response = parent::authenticate();
         } catch (ValidationException $exception) {
-            $lockout->recordFailure($user, $ip);
+            $lockout->recordFailure($user, $ip, is_string($email) ? $email : null);
 
             throw $exception;
         }

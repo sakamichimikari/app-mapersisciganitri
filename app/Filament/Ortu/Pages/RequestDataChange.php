@@ -101,6 +101,8 @@ class RequestDataChange extends Page
                     ->label('Foto Kartu Keluarga atau dokumen lain')
                     ->helperText('JPG, PNG, atau PDF, maks. 4 MB. Disimpan tertutup dan dihapus setelah pengajuan selesai diproses.')
                     ->disk('local')->directory('pengajuan')->visibility('private')
+                    // SEC-40: nilai dari browser tidak boleh diisi path file lain di disk privat (mis. backup).
+                    ->preventFilePathTampering()
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])
                     ->maxSize(4096),
             ]),

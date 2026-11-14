@@ -11,6 +11,7 @@ use App\Filament\Auth\Login;
 use App\Filament\Auth\RequestPasswordReset;
 use App\Filament\Ortu\Pages\ActivateAccount;
 use App\Filament\Ortu\Pages\Dashboard;
+use App\Http\Middleware\EnforceSessionTimeouts;
 use App\Http\Middleware\SecurityHeaders;
 use App\Notifications\Auth\EmailOtpCode;
 use Filament\Actions\Action;
@@ -96,6 +97,8 @@ class OrtuPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                // Idle 2 jam + batas mutlak 12 jam (docs 06 §1, SEC-11).
+                EnforceSessionTimeouts::class,
             ]);
     }
 }

@@ -10,6 +10,7 @@ use App\Filament\Account\EditProfile;
 use App\Filament\Auth\Login;
 use App\Filament\Auth\RequestPasswordReset;
 use App\Filament\Pages\Dashboard;
+use App\Http\Middleware\EnforceSessionTimeouts;
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\SchoolProfile;
 use App\Notifications\Auth\EmailOtpCode;
@@ -99,6 +100,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                // Idle 30 menit + batas mutlak 12 jam (docs 06 §1, SEC-11).
+                EnforceSessionTimeouts::class,
             ]);
     }
 }

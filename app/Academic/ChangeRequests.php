@@ -22,6 +22,12 @@ class ChangeRequests
             throw ValidationException::withMessages(['values' => 'Masih ada pengajuan yang sedang diproses untuk anak ini. Tunggu sampai selesai sebelum mengajukan lagi.']);
         }
 
+        // SEC-40: lampiran hanya boleh berupa file hasil unggahan di folder `pengajuan/`. Path lain
+        // (mis. `backups/...zip`) akan terunduh oleh staf sebagai "lampiran" lalu terhapus jadwal retensi.
+        if ($attachment !== null && (! str_starts_with($attachment, 'pengajuan/') || str_contains($attachment, '..'))) {
+            throw ValidationException::withMessages(['attachment' => 'Lampiran tidak valid. Unggah ulang file Anda.']);
+        }
+
         $payload = [];
 
         foreach (array_intersect_key($values, ChangeRequest::ALLOWED) as $key => $new) {
