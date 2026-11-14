@@ -3,6 +3,8 @@
 namespace Tests\Feature\Auth;
 
 use App\Academic\ChangeRequests;
+use App\Auth\LoginLockout;
+use App\Auth\Mfa\SchoolEmailAuthentication;
 use App\Auth\SudoMode;
 use App\Auth\TrustedDevices;
 use App\Filament\Account\EditProfile;
@@ -12,15 +14,21 @@ use App\Models\ChangeRequest;
 use App\Models\Classroom;
 use App\Models\Guardian;
 use App\Models\Student;
+use App\Models\TeachingAssignment;
 use App\Models\TrustedDevice;
 use App\Models\User;
+use App\Notifications\Auth\AccountLocked;
 use App\Notifications\Auth\EmailAddressChanged;
+use App\Notifications\Auth\EmailOtpCode;
+use App\Notifications\Auth\NewDeviceLogin;
+use App\Notifications\Auth\SuperAdminLoggedIn;
 use App\Support\Roles;
 use Database\Seeders\DemoAcademicSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\SchoolProfileSeeder;
 use Filament\Actions\DeleteAction;
 use Filament\Facades\Filament;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\AnonymousNotifiable;
@@ -347,6 +355,43 @@ class HardeningWave2Test extends TestCase
         $this->assertNull($this->get('/')->headers->get('Content-Security-Policy-Report-Only'));
     }
 
+    // ---- SEC-19: policy eksplisit + strict authorization -------------------------------------------------
+
+    public function test_admin_panel_rejects_models_without_a_policy(): void
+    {
+        $this->assertTrue(Filament::getPanel('admin')->isAuthorizationStrict());
+    }
+
+    public function test_teachers_cannot_manage_teaching_assignments_or_guardians_without_update_permission(): void
+    {
+        $guardian = Guardian::first();
+        $assignment = TeachingAssignment::first();
+
+        foreach ([$this->homeroom, User::where('email', 'guru.mapel@sdn110.test')->first()] as $teacher) {
+            $this->assertTrue($teacher->can('viewAny', TeachingAssignment::class), 'Guru boleh melihat penugasan kelas yang bisa dilihatnya.');
+            $this->assertFalse($teacher->can('create', TeachingAssignment::class));
+            $this->assertFalse($teacher->can('delete', $assignment));
+            $this->assertFalse($teacher->can('create', Guardian::class));
+            $this->assertFalse($teacher->can('update', $guardian));
+            $this->assertFalse($teacher->can('delete', $guardian));
+        }
+
+        $this->assertTrue($this->admin->can('create', TeachingAssignment::class));
+        $this->assertTrue($this->admin->can('update', $guardian));
+    }
+
+    public function test_granting_the_update_permissions_enables_the_actions(): void
+    {
+        $editor = User::factory()->create();
+        $editor->assignRole(Roles::WALI_KELAS);
+        foreach (['Update:Classroom', 'Update:Student'] as $permission) {
+            $editor->givePermissionTo(Permission::findOrCreate($permission));
+        }
+
+        $this->assertTrue($editor->can('create', TeachingAssignment::class));
+        $this->assertTrue($editor->can('update', Guardian::first()));
+    }
+
     // ---- SEC-17: hapus kelas/tahun ajaran butuh sudo dan ditolak bila sudah ada data -------------------
 
     public function test_classroom_with_attendance_cannot_be_deleted_even_with_sudo(): void
@@ -387,6 +432,73 @@ class HardeningWave2Test extends TestCase
             ->test(EditClassroom::class, ['record' => $classroom->getKey()])
             ->callAction(DeleteAction::class);
         $this->assertNull(Classroom::find($classroom->id));
+    }
+
+    // ---- Super Admin hanya OTP email: kompensasi risiko -------------------------------------------------
+
+    public function test_every_successful_super_admin_login_sends_an_email_notice(): void
+    {
+        Notification::fake();
+
+        event(new Login('web', $this->admin, false));
+        event(new Login('web', $this->admin, false));
+
+        Notification::assertSentToTimes($this->admin, SuperAdminLoggedIn::class, 2);
+        Notification::assertNotSentTo($this->admin, NewDeviceLogin::class);
+    }
+
+    public function test_regular_staff_do_not_get_the_super_admin_notice(): void
+    {
+        Notification::fake();
+
+        event(new Login('web', $this->homeroom, false));
+
+        Notification::assertNotSentTo($this->homeroom, SuperAdminLoggedIn::class);
+    }
+
+    public function test_super_admin_otp_expires_sooner_than_other_accounts(): void
+    {
+        Notification::fake();
+        Filament::setCurrentPanel('admin');
+        $provider = collect(Filament::getPanel('admin')->getMultiFactorAuthenticationProviders())
+            ->first(fn ($p) => $p instanceof SchoolEmailAuthentication);
+
+        $this->assertTrue($provider->sendCode($this->admin));
+        $this->assertTrue($provider->sendCode($this->homeroom));
+        $adminCode = Notification::sent($this->admin, EmailOtpCode::class)->last()->code;
+        $teacherCode = Notification::sent($this->homeroom, EmailOtpCode::class)->last()->code;
+
+        $this->assertSame(5, $provider->getCodeExpiryMinutes(), 'Masa berlaku panel tidak boleh ikut berubah.');
+
+        $this->travel(SchoolEmailAuthentication::SUPER_ADMIN_EXPIRY_MINUTES + 1)->minutes();
+
+        $this->assertFalse($provider->verifyCode($adminCode, $this->admin), 'Kode Super Admin sudah kedaluwarsa.');
+        $this->assertTrue($provider->verifyCode($teacherCode, $this->homeroom), 'Kode guru masih berlaku (5 menit).');
+    }
+
+    public function test_super_admin_is_not_allowed_to_remember_devices(): void
+    {
+        $this->assertSame(0, app(TrustedDevices::class)->durationDaysFor($this->admin));
+    }
+
+    // ---- SEC-14: email penguncian akun dibatasi 1 per 24 jam --------------------------------------------
+
+    public function test_account_locked_email_is_sent_at_most_once_per_day(): void
+    {
+        Notification::fake();
+        $lockout = app(LoginLockout::class);
+
+        for ($round = 0; $round < 2; $round++) {
+            $this->homeroom->refresh(); // recordSuccess() memakai salinan lain; hindari atribut basi
+
+            for ($i = 0; $i < LoginLockout::MAX_FAILURES; $i++) {
+                $lockout->recordFailure($this->homeroom, '203.0.113.'.$round);
+            }
+            $this->assertNotNull($this->homeroom->fresh()->locked_until, "Putaran {$round}: akun tetap terkunci.");
+            $lockout->recordSuccess($this->homeroom->fresh());
+        }
+
+        Notification::assertSentToTimes($this->homeroom, AccountLocked::class, 1);
     }
 
     // ---- SEC-20: peran bawaan hanya bisa diubah Super Admin ---------------------------------------------

@@ -156,8 +156,11 @@ class ConfirmIdentity extends Page
 
     private function usesAppAuthentication(): bool
     {
+        // Hanya bila provider TOTP benar-benar aktif untuk user ini: Super Admin memakai OTP email saja
+        // walau masih punya secret TOTP lama (SchoolAppAuthentication::isEnabled).
         return filled($this->user()->getAppAuthenticationSecret())
-            && collect(Filament::getMultiFactorAuthenticationProviders())->contains(fn ($p) => $p instanceof AppAuthentication);
+            && collect(Filament::getMultiFactorAuthenticationProviders())
+                ->contains(fn ($p) => $p instanceof AppAuthentication && $p->isEnabled($this->user()));
     }
 
     private function emailProvider(): ?SchoolEmailAuthentication

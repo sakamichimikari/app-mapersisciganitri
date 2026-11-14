@@ -6,6 +6,7 @@ namespace App\Models;
 use App\Audit\Auditable;
 use App\Auth\TrustedDevices;
 use App\Notifications\Auth\EmailAddressChanged;
+use App\Notifications\Auth\PasswordChanged;
 use App\Support\Roles;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
@@ -97,6 +98,11 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         static::updated(function (User $user): void {
             if ($user->wasChanged('password')) {
                 app(TrustedDevices::class)->revokeAll($user);
+                $user->forceFill(['remember_token' => Str::random(60)])->saveQuietly();
+
+                // Beri tahu pemilik (tanpa tautan). Kegagalan kirim email dilaporkan, tidak menggagalkan
+                // penggantian password.
+                rescue(fn () => $user->notify(new PasswordChanged((string) $user->name)), report: true);
             }
 
             // Email diganti (SEC-06): kode OTP berikutnya ke alamat baru, jadi pemilik lama diberi tahu
@@ -107,7 +113,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
                 app(TrustedDevices::class)->revokeAll($user);
 
                 if (filled($old)) {
-                    Notification::route('mail', $old)->notify(new EmailAddressChanged((string) $user->name, self::maskEmail((string) $user->email)));
+                    rescue(fn () => Notification::route('mail', $old)->notify(new EmailAddressChanged((string) $user->name, self::maskEmail((string) $user->email))), report: true);
                 }
             }
 
@@ -156,7 +162,10 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public function hasEmailAuthentication(): bool
     {
-        return ! ($this->hasRole(Roles::SUPER_ADMIN) && filled($this->getAppAuthenticationSecret()));
+        // Selalu true: OTP email adalah faktor kedua semua akun, termasuk Super Admin (keputusan user
+        // 14 Nov 2026). Dulu Super Admin ber-TOTP tidak mendapat OTP email; itu sumber celah SEC-01
+        // (login via /ortu tanpa faktor kedua), jadi tidak ada lagi akun yang "turun" ke nol faktor.
+        return true;
     }
 
     /**

@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Auth\Mfa\SchoolEmailAuthentication;
 use App\Filament\Account\DevicesAndSessions;
 use App\Filament\Auth\Login;
 use App\Filament\Ortu\Pages\RequestDataChange;
 use App\Filament\Resources\Students\Pages\ViewStudent;
 use App\Filament\Resources\Students\RelationManagers\GuardiansRelationManager;
-use App\Http\Middleware\EnsureSuperAdminHasAppAuthentication;
 use App\Livewire\ContactForm;
 use App\Models\ChangeRequest;
 use App\Models\Classroom;
@@ -45,29 +45,66 @@ class HardeningWave1Test extends TestCase
 {
     use RefreshDatabase;
 
-    // ---- SEC-01: Super Admin ber-TOTP wajib ditantang MFA juga di panel ortu ------------------------------
+    // ---- SEC-01: tidak ada akun yang bisa masuk panel mana pun tanpa faktor kedua ------------------------
+    // Kedua panel memakai guard dan sesi yang sama. Dulu Super Admin ber-TOTP tidak mendapat OTP email
+    // dan panel ortu tidak punya TOTP, jadi /ortu/login selesai hanya dengan password. Keputusan user
+    // 14 Nov 2026: Super Admin memakai OTP email saja; OTP email berlaku untuk SEMUA akun.
 
-    public function test_ortu_panel_challenges_super_admin_with_totp(): void
+    /** @return array<string, array{0: list<string>, 1: bool}> */
+    public static function accountShapes(): array
     {
-        $this->seed(RoleSeeder::class);
-
-        $providers = Filament::getPanel('ortu')->getMultiFactorAuthenticationProviders();
-        $this->assertTrue(
-            collect($providers)->contains(fn ($p) => $p instanceof AppAuthentication),
-            'Panel ortu harus punya provider TOTP; tanpa itu Super Admin ber-TOTP login hanya dengan password.',
-        );
-
-        $admin = User::factory()->create();
-        $admin->assignRole(Roles::SUPER_ADMIN, Roles::ORTU);
-        $admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
-
-        $enabled = collect($providers)->filter(fn ($p) => $p->isEnabled($admin));
-        $this->assertNotEmpty($enabled, 'Harus ada minimal satu tantangan MFA untuk Super Admin di panel ortu.');
+        return [
+            'super admin' => [[Roles::SUPER_ADMIN], false],
+            'super admin dengan secret TOTP lama' => [[Roles::SUPER_ADMIN], true],
+            'super admin merangkap ortu' => [[Roles::SUPER_ADMIN, Roles::ORTU], true],
+            'wali kelas' => [[Roles::WALI_KELAS], false],
+            'guru dengan TOTP' => [[Roles::GURU_MAPEL], true],
+            'ortu' => [[Roles::ORTU], false],
+            'guru merangkap ortu' => [[Roles::WALI_KELAS, Roles::ORTU], false],
+        ];
     }
 
-    public function test_ortu_panel_requires_totp_enrolment_for_super_admin(): void
+    /** @param list<string> $roles */
+    #[DataProvider('accountShapes')]
+    public function test_every_account_has_a_second_factor_on_both_panels(array $roles, bool $hasTotpSecret): void
     {
-        $this->assertContains(EnsureSuperAdminHasAppAuthentication::class, Filament::getPanel('ortu')->getAuthMiddleware());
+        $this->seed(RoleSeeder::class);
+        $user = User::factory()->create();
+        $user->assignRole(...$roles);
+
+        if ($hasTotpSecret) {
+            $user->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
+        }
+
+        $user = $user->fresh();
+
+        foreach (['admin', 'ortu'] as $panel) {
+            $enabled = collect(Filament::getPanel($panel)->getMultiFactorAuthenticationProviders())
+                ->filter(fn ($provider) => $provider->isEnabled($user));
+
+            $this->assertNotEmpty($enabled, "Panel {$panel}: akun ini harus ditantang minimal satu faktor kedua.");
+            $this->assertTrue(
+                $enabled->contains(fn ($provider) => $provider instanceof SchoolEmailAuthentication),
+                "Panel {$panel}: OTP email harus selalu aktif.",
+            );
+        }
+    }
+
+    public function test_totp_is_not_offered_to_super_admin_but_stays_available_to_teachers(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create();
+        $admin->assignRole(Roles::SUPER_ADMIN);
+        $admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
+        $teacher = User::factory()->create();
+        $teacher->assignRole(Roles::GURU_MAPEL);
+        $teacher->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
+
+        $totp = collect(Filament::getPanel('admin')->getMultiFactorAuthenticationProviders())
+            ->first(fn ($provider) => $provider instanceof AppAuthentication);
+
+        $this->assertFalse($totp->isEnabled($admin->fresh()), 'Super Admin tidak memakai authenticator.');
+        $this->assertTrue($totp->isEnabled($teacher->fresh()), 'Guru yang memilih TOTP tetap bisa memakainya.');
     }
 
     // ---- SEC-02: URL tombol slide tidak boleh berskema berbahaya -----------------------------------------

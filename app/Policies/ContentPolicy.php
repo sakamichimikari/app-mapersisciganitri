@@ -44,4 +44,40 @@ abstract class ContentPolicy
     {
         return $user->can('DeleteAny:'.$this->subject());
     }
+
+    // Mode strict Filament (SEC-19) mewajibkan SEMUA kemampuan yang mungkin dicek ada di policy; yang
+    // tidak punya padanan di aplikasi ini ditolak atau mengikuti izin terdekat.
+
+    /** Mengurutkan ulang = mengubah data. */
+    public function reorder(User $user): bool
+    {
+        return $user->can('Update:'.$this->subject());
+    }
+
+    /** Menggandakan = membuat baru. */
+    public function replicate(User $user, Model $record): bool
+    {
+        return $user->can('Create:'.$this->subject());
+    }
+
+    /** Tidak ada soft delete di aplikasi ini. */
+    public function restore(User $user, Model $record): bool
+    {
+        return false;
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        return false;
+    }
+
+    public function forceDelete(User $user, Model $record): bool
+    {
+        return false;
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return false;
+    }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Auth\Mfa;
 
+use App\Models\User;
+use App\Support\Roles;
 use Filament\Auth\MultiFactor\Email\Contracts\HasEmailAuthentication;
 use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Facades\Filament;
@@ -27,6 +29,9 @@ class SchoolEmailAuthentication extends EmailAuthentication
 
     public const MAX_CODES_PER_HOUR = 5;
 
+    /** Masa berlaku kode OTP untuk Super Admin (menit); akun lain mengikuti konfigurasi panel (5). */
+    public const SUPER_ADMIN_EXPIRY_MINUTES = 3;
+
     public function sendCode(HasEmailAuthentication $user): bool
     {
         $id = $this->userKey($user);
@@ -37,7 +42,21 @@ class SchoolEmailAuthentication extends EmailAuthentication
             return false;
         }
 
-        if (! parent::sendCode($user)) {
+        // Super Admin memegang kunci seluruh sistem dan hanya dijaga password + OTP email, jadi kodenya
+        // berlaku lebih singkat. Provider ini dipakai bersama; nilai awal dipulihkan setelah kirim.
+        $normalMinutes = $this->getCodeExpiryMinutes();
+
+        if ($user instanceof User && $user->hasRole(Roles::SUPER_ADMIN)) {
+            $this->codeExpiryMinutes(self::SUPER_ADMIN_EXPIRY_MINUTES);
+        }
+
+        try {
+            $sent = parent::sendCode($user);
+        } finally {
+            $this->codeExpiryMinutes($normalMinutes);
+        }
+
+        if (! $sent) {
             return false;
         }
 

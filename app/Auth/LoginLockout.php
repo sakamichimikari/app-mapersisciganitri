@@ -60,7 +60,12 @@ class LoginLockout
         Cache::forget($key);
         $user->forceFill(['locked_until' => now()->addMinutes(self::LOCK_MINUTES)])->save();
         app(AuditLogger::class)->record('auth.locked', $user, ['menit' => self::LOCK_MINUTES], $user);
-        $user->notify(new AccountLocked(self::LOCK_MINUTES));
+
+        // SEC-14: maks 1 email penguncian per akun per 24 jam. Tanpa ini penyerang yang mengetahui email
+        // staf bisa memicu ±96 email/akun/hari dan menghabiskan kuota harian SMTP (OTP tidak terkirim).
+        if (RateLimiter::attempt('school:auth:locked-email:'.$user->getKey(), 1, fn () => true, 86400)) {
+            rescue(fn () => $user->notify(new AccountLocked(self::LOCK_MINUTES)), report: true);
+        }
     }
 
     public function recordSuccess(User $user): void

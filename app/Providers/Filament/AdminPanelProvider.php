@@ -2,19 +2,19 @@
 
 namespace App\Providers\Filament;
 
+use App\Auth\Mfa\SchoolAppAuthentication;
 use App\Auth\Mfa\SchoolEmailAuthentication;
 use App\Filament\Account\ConfirmIdentity;
 use App\Filament\Account\DevicesAndSessions;
 use App\Filament\Account\EditProfile;
 use App\Filament\Auth\Login;
+use App\Filament\Auth\RequestPasswordReset;
 use App\Filament\Pages\Dashboard;
-use App\Http\Middleware\EnsureSuperAdminHasAppAuthentication;
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\SchoolProfile;
 use App\Notifications\Auth\EmailOtpCode;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Actions\Action;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -41,12 +41,16 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->viteTheme('resources/css/filament/sekolah/theme.css')
             ->login(Login::class) // + kunci akun/IP (docs 06 §2)
+            // Lupa password: jawaban seragam (tanpa bocoran akun terdaftar), tautan 30 menit (docs 06 §2).
+            ->passwordReset(RequestPasswordReset::class)
             ->profile(EditProfile::class)
-            // Staf: OTP email untuk semua + TOTP (dengan kode pemulihan) yang diwajibkan
-            // khusus Super Admin lewat EnsureSuperAdminHasAppAuthentication (docs 05 §1a).
-            // `isRequired` bawaan Filament berlaku untuk seluruh panel, jadi tidak dipakai.
+            // SEC-19: model tanpa policy ditolak (bukan diizinkan diam-diam) di panel admin.
+            ->strictAuthorization()
+            // Staf: OTP email untuk semua akun, termasuk Super Admin (keputusan user 14 Nov 2026). TOTP
+            // (dengan kode pemulihan) hanya opsional untuk guru; tidak ditawarkan ke Super Admin
+            // (SchoolAppAuthentication). Tidak ada akun yang boleh masuk tanpa faktor kedua.
             ->multiFactorAuthentication([
-                AppAuthentication::make()->recoverable(),
+                SchoolAppAuthentication::make()->recoverable(),
                 SchoolEmailAuthentication::make()
                     ->codeExpiryMinutes(5)
                     // Dikirim langsung, bukan lewat queue (docs 05 §1).
@@ -95,7 +99,6 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-                EnsureSuperAdminHasAppAuthentication::class,
             ]);
     }
 }

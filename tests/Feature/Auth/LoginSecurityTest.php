@@ -114,34 +114,34 @@ class LoginSecurityTest extends TestCase
         $this->assertNull($user->fresh()->locked_until);
     }
 
-    public function test_super_admin_without_totp_is_sent_to_profile_to_set_it_up(): void
+    /**
+     * Keputusan user 14 Nov 2026: Super Admin memakai OTP email saja (tanpa Google Authenticator).
+     * Dulu Super Admin ber-TOTP tidak mendapat OTP email dan dipaksa memasang TOTP.
+     */
+    public function test_super_admin_uses_email_otp_and_is_not_forced_to_set_up_totp(): void
     {
         $admin = User::factory()->create();
         $admin->assignRole(Roles::SUPER_ADMIN);
 
-        $this->actingAs($admin)->get('/admin')->assertRedirect('/admin/profile');
-        $this->actingAs($admin)->get('/admin/shield/roles')->assertRedirect('/admin/profile');
-        $this->actingAs($admin)->get('/admin/profile')->assertOk();
+        $this->actingAs($admin)->get('/admin')->assertOk();
+        $this->actingAs($admin)->get('/admin/shield/roles')->assertOk();
+        $this->assertTrue($admin->hasEmailAuthentication());
     }
 
-    public function test_super_admin_with_totp_must_use_totp_not_email(): void
+    public function test_super_admin_is_never_offered_totp_even_with_a_leftover_secret(): void
     {
         $admin = User::factory()->create();
         $admin->assignRole(Roles::SUPER_ADMIN);
-
-        $this->assertTrue($admin->hasEmailAuthentication(), 'Sebelum TOTP: OTP email dipakai untuk masuk dan memasang TOTP.');
-
         $admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
         $admin = $admin->fresh();
 
-        $this->assertFalse($admin->hasEmailAuthentication());
-        $this->actingAs($admin)->get('/admin')->assertOk();
+        $this->assertTrue($admin->hasEmailAuthentication());
 
         $enabled = collect(Filament::getPanel('admin')->getMultiFactorAuthenticationProviders())
             ->filter(fn ($provider) => $provider->isEnabled($admin))
             ->values();
-        $this->assertCount(1, $enabled);
-        $this->assertInstanceOf(AppAuthentication::class, $enabled->first());
+        $this->assertCount(1, $enabled, 'Hanya OTP email yang aktif untuk Super Admin.');
+        $this->assertNotInstanceOf(AppAuthentication::class, $enabled->first());
     }
 
     public function test_other_staff_are_not_forced_to_use_totp(): void

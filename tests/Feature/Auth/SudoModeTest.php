@@ -15,7 +15,6 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
-use PragmaRX\Google2FA\Google2FA;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -23,8 +22,6 @@ use Tests\TestCase;
 class SudoModeTest extends TestCase
 {
     use RefreshDatabase;
-
-    private const SECRET = 'JBSWY3DPEHPK3PXP';
 
     protected function setUp(): void
     {
@@ -39,14 +36,14 @@ class SudoModeTest extends TestCase
     {
         $admin = User::factory()->create(['password' => 'rahasia-benar']);
         $admin->assignRole(Roles::SUPER_ADMIN);
-        $admin->saveAppAuthenticationSecret(self::SECRET);
 
         return $admin->fresh();
     }
 
-    private function totp(): string
+    /** Super Admin memakai OTP email saja (keputusan user 14 Nov 2026): kode dikirim saat halaman konfirmasi dibuka. */
+    private function emailCode(User $user): string
     {
-        return (new Google2FA)->getCurrentOtp(self::SECRET);
+        return Notification::sent($user, EmailOtpCode::class)->last()->code;
     }
 
     public function test_even_super_admin_must_confirm_before_editing_roles(): void
@@ -61,22 +58,22 @@ class SudoModeTest extends TestCase
         $this->actingAs($admin)->get('/admin/shield/roles')->assertOk(); // melihat daftar tetap boleh
     }
 
-    public function test_confirming_with_password_and_totp_unlocks_for_ten_minutes(): void
+    public function test_confirming_with_password_and_email_code_unlocks_for_ten_minutes(): void
     {
         $admin = $this->superAdmin();
         $role = Role::findByName(Roles::WALI_KELAS);
         $editUrl = "/admin/shield/roles/{$role->id}/edit";
 
-        Livewire::actingAs($admin)
+        $page = Livewire::actingAs($admin)
             ->withQueryParams(['back' => url($editUrl)])
-            ->test(ConfirmIdentity::class)
-            ->set('data.password', 'rahasia-benar')
-            ->set('data.code', $this->totp())
+            ->test(ConfirmIdentity::class);
+
+        $page->set('data.password', 'rahasia-benar')
+            ->set('data.code', $this->emailCode($admin))
             ->call('confirm')
             ->assertHasNoErrors()
             ->assertRedirect($editUrl);
 
-        Notification::assertNothingSentTo($admin, EmailOtpCode::class); // pengguna TOTP tidak dikirimi email
         $this->assertTrue(app(SudoMode::class)->isActive($admin));
 
         $this->actingAs($admin)->get($editUrl)->assertOk();
@@ -91,14 +88,16 @@ class SudoModeTest extends TestCase
 
         $page = Livewire::actingAs($admin)->test(ConfirmIdentity::class);
 
-        $page->set('data.password', 'salah')->set('data.code', $this->totp())->call('confirm')->assertHasErrors('data.code');
+        $code = $this->emailCode($admin);
+
+        $page->set('data.password', 'salah')->set('data.code', $code)->call('confirm')->assertHasErrors('data.code');
         $page->set('data.password', 'rahasia-benar')->set('data.code', '000000')->call('confirm')->assertHasErrors('data.code');
 
         for ($i = 0; $i < ConfirmIdentity::MAX_ATTEMPTS; $i++) {
             $page->set('data.password', 'salah')->call('confirm');
         }
 
-        $page->set('data.password', 'rahasia-benar')->set('data.code', $this->totp())->call('confirm')
+        $page->set('data.password', 'rahasia-benar')->set('data.code', $code)->call('confirm')
             ->assertNotified('Terlalu banyak percobaan');
 
         $this->assertFalse(app(SudoMode::class)->isActive($admin));
@@ -125,11 +124,12 @@ class SudoModeTest extends TestCase
     {
         $admin = $this->superAdmin();
 
-        Livewire::actingAs($admin)
+        $page = Livewire::actingAs($admin)
             ->withQueryParams(['back' => 'https://jahat.example/phishing'])
-            ->test(ConfirmIdentity::class)
-            ->set('data.password', 'rahasia-benar')
-            ->set('data.code', $this->totp())
+            ->test(ConfirmIdentity::class);
+
+        $page->set('data.password', 'rahasia-benar')
+            ->set('data.code', $this->emailCode($admin))
             ->call('confirm')
             ->assertRedirect(Filament::getPanel('admin')->getUrl());
     }

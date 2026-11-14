@@ -2,18 +2,18 @@
 
 namespace App\Providers\Filament;
 
+use App\Auth\Mfa\SchoolAppAuthentication;
 use App\Auth\Mfa\SchoolEmailAuthentication;
 use App\Filament\Account\ConfirmIdentity;
 use App\Filament\Account\DevicesAndSessions;
 use App\Filament\Account\EditProfile;
 use App\Filament\Auth\Login;
+use App\Filament\Auth\RequestPasswordReset;
 use App\Filament\Ortu\Pages\ActivateAccount;
 use App\Filament\Ortu\Pages\Dashboard;
-use App\Http\Middleware\EnsureSuperAdminHasAppAuthentication;
 use App\Http\Middleware\SecurityHeaders;
 use App\Notifications\Auth\EmailOtpCode;
 use Filament\Actions\Action;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -40,17 +40,19 @@ class OrtuPanelProvider extends PanelProvider
             ->path('ortu')
             ->viteTheme('resources/css/filament/sekolah/theme.css')
             ->login(Login::class) // + kunci akun/IP (docs 06 §2)
+            // Lupa password: jawaban seragam (tanpa bocoran akun terdaftar), tautan 30 menit (docs 06 §2).
+            ->passwordReset(RequestPasswordReset::class)
             // Aktivasi akun dari undangan, bisa dibuka tanpa login (docs 06 §1).
             ->routes(fn () => Route::get('aktivasi/{token}', ActivateAccount::class)
                 ->middleware('throttle:30,1')
                 ->name('aktivasi'))
             ->profile(EditProfile::class)
             // Ortu: cukup OTP email (docs 06 §2). Masa berlaku 5 menit (default Filament 4).
-            // SEC-01: kedua panel memakai guard dan sesi yang sama. Super Admin yang punya TOTP tidak
-            // mendapat OTP email (User::hasEmailAuthentication), jadi tanpa provider TOTP di sini login
-            // lewat /ortu selesai hanya dengan password dan sesinya berlaku juga di /admin.
+            // SEC-01: kedua panel memakai guard dan sesi yang sama, jadi setiap akun HARUS punya faktor
+            // kedua di sini juga. OTP email berlaku untuk semua akun (User::hasEmailAuthentication selalu
+            // true); TOTP opsional dan tidak ditawarkan ke Super Admin (SchoolAppAuthentication).
             ->multiFactorAuthentication([
-                AppAuthentication::make()->recoverable(),
+                SchoolAppAuthentication::make()->recoverable(),
                 SchoolEmailAuthentication::make()
                     ->codeExpiryMinutes(5)
                     // Dikirim langsung, bukan lewat queue (docs 05 §1).
@@ -94,8 +96,6 @@ class OrtuPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-                // Super Admin wajib TOTP di panel mana pun (SEC-01).
-                EnsureSuperAdminHasAppAuthentication::class,
             ]);
     }
 }

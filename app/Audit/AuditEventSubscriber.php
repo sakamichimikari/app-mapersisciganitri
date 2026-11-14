@@ -6,6 +6,8 @@ use App\Auth\TrustedDevices;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Notifications\Auth\NewDeviceLogin;
+use App\Notifications\Auth\SuperAdminLoggedIn;
+use App\Support\Roles;
 use App\Support\UserAgent;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -44,6 +46,19 @@ class AuditEventSubscriber
             ->exists();
 
         $this->audit->record('auth.login', $user, null, $user);
+
+        // Super Admin: setiap login berhasil diberitahu ke emailnya (hanya dijaga password + OTP email).
+        // Email ini menggantikan peringatan "perangkat baru" supaya tidak ada dua email sekaligus.
+        if ($user->hasRole(Roles::SUPER_ADMIN)) {
+            rescue(fn () => $user->notify(new SuperAdminLoggedIn(
+                device: UserAgent::describe(request()->userAgent()),
+                ipPrefix: app(TrustedDevices::class)->ipPrefix((string) request()->ip()),
+                time: now()->translatedFormat('l, j F Y H:i'),
+                newDevice: $hasPreviousLogin && ! $knownDevice,
+            )), report: true);
+
+            return;
+        }
 
         // Login pertama kali tidak perlu diberitahu; berikutnya, perangkat baru → email.
         if ($hasPreviousLogin && ! $knownDevice) {
