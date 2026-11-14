@@ -48,10 +48,15 @@
         description="Di perangkat ini Anda tidak perlu memasukkan kode verifikasi setiap kali masuk."
     >
         @if ($devices->isEmpty())
+            @php
+                $rememberDays = app(\App\Auth\TrustedDevices::class)->durationDaysFor(\Filament\Facades\Filament::auth()->user());
+            @endphp
             <x-filament::empty-state
                 icon="heroicon-o-shield-check"
-                heading="Belum ada perangkat yang diingat"
-                description="Saat memasukkan kode verifikasi, centang &quot;Ingat perangkat ini&quot; di HP atau laptop pribadi Anda."
+                :heading="$rememberDays > 0 ? 'Belum ada perangkat yang diingat' : 'Perangkat tidak bisa diingat untuk akun ini'"
+                :description="$rememberDays > 0
+                    ? 'Saat memasukkan kode verifikasi, centang “Ingat perangkat ini” di HP atau laptop pribadi Anda.'
+                    : 'Demi keamanan, akun Super Admin selalu diminta kode verifikasi setiap kali masuk.'"
                 :contained="false"
             />
         @else
