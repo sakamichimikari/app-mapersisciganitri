@@ -44,12 +44,12 @@ class ChangeRequestTest extends TestCase
 
         $this->seed(RoleSeeder::class);
         foreach ([Roles::WALI_KELAS => 'wali.kelas', Roles::GURU_MAPEL => 'guru.mapel', Roles::ORTU => 'ortu'] as $role => $local) {
-            User::factory()->create(['email' => "{$local}@sdn110.test"])->assignRole($role);
+            User::factory()->create(['email' => "{$local}@mapersis.test"])->assignRole($role);
         }
         $this->seed(DemoAcademicSeeder::class);
 
-        $this->parent = User::where('email', 'ortu@sdn110.test')->first();
-        $this->homeroom = User::where('email', 'wali.kelas@sdn110.test')->first();
+        $this->parent = User::where('email', 'ortu@mapersis.test')->first();
+        $this->homeroom = User::where('email', 'wali.kelas@mapersis.test')->first();
         $this->admin = User::factory()->create();
         $this->admin->assignRole(Roles::SUPER_ADMIN);
         $this->admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');

@@ -1,8 +1,8 @@
-# app-sdn110pasirkaliki
+# app-mapersisciganitri
 
-Aplikasi website + sistem informasi **SDN 110 Pasirkaliki Komarabudi Kota Bandung**: website publik, panel admin & guru (`/admin`), dan portal orang tua (`/ortu`).
+Aplikasi website + sistem informasi **MA Persis Ciganitri**: website publik, panel admin & guru (`/admin`), dan portal orang tua (`/ortu`).
 
-Dokumen perencanaan (PRD, desain, spesifikasi, security, roadmap) ada di repo terpisah **[docs-sdn110pasirkaliki](https://github.com/mughny18/docs-sdn110pasirkaliki)**. Baca `00-INDEX.md` di sana sebelum mulai.
+Dokumen perencanaan (PRD, desain, spesifikasi, security, roadmap) ada di repo terpisah **[docs-mapersisciganitri](https://github.com/sakamichimikari/docs-mapersisciganitri)**. Baca `00-INDEX.md` di sana sebelum mulai.
 
 ## Stack
 - PHP 8.2+ (produksi: 8.3), **Laravel 12**, **Filament v4** (dua panel: `admin`, `ortu`)
@@ -20,7 +20,7 @@ php artisan migrate
 npm install && npm run build
 php artisan serve                # http://127.0.0.1:8000/admin
 ```
-Panduan lengkap (termasuk Windows/XAMPP dan masalah umum): **`12-HOW-TO-RUN.md` di repo docs** ([docs-sdn110pasirkaliki](https://github.com/mughny18/docs-sdn110pasirkaliki/blob/main/12-HOW-TO-RUN.md)). Deploy produksi: `13-DEPLOY.md` di repo docs.
+Panduan lengkap (termasuk Windows/XAMPP dan masalah umum): **`12-HOW-TO-RUN.md` di repo docs** ([docs-mapersisciganitri](https://github.com/sakamichimikari/docs-mapersisciganitri/blob/main/12-HOW-TO-RUN.md)). Deploy produksi: `13-DEPLOY.md` di repo docs.
 
 Ekstensi PHP wajib: `intl`, `zip`, `gd`, `pdo_sqlite`/`pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `bcmath`.
 

@@ -1,5 +1,5 @@
-<x-site.layout title="Agenda Sekolah" description="Jadwal kegiatan sekolah: ujian, libur, rapat orang tua, dan peringatan hari besar.">
-    <x-site.page-heading title="Agenda Sekolah" intro="Jadwal kegiatan sekolah untuk peserta didik, orang tua/wali, dan warga sekolah.">
+<x-site.layout title="Agenda Madrasah" description="Jadwal kegiatan madrasah: ujian, libur, rapat orang tua, dan peringatan hari besar.">
+    <x-site.page-heading title="Agenda Madrasah" intro="Jadwal kegiatan madrasah untuk peserta didik, orang tua/wali, dan warga madrasah.">
         <p class="mt-4"><a href="{{ route('pengumuman.index') }}" class="font-medium text-garis underline decoration-2 underline-offset-4 hover:text-merah">Lihat Pengumuman</a></p>
     </x-site.page-heading>
 

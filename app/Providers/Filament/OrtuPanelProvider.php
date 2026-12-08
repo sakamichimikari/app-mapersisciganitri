@@ -13,6 +13,7 @@ use App\Filament\Ortu\Pages\ActivateAccount;
 use App\Filament\Ortu\Pages\Dashboard;
 use App\Filament\Support\InitialsAvatarProvider;
 use App\Http\Middleware\EnforceSessionTimeouts;
+use App\Http\Middleware\RedirectUnauthorizedPanelAccess;
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\SchoolProfile;
 use App\Notifications\Auth\EmailOtpCode;
@@ -64,9 +65,9 @@ class OrtuPanelProvider extends PanelProvider
                     ->codeNotification(EmailOtpCode::class),
             ])
             ->colors([
-                'primary' => Color::hex('#b3261e'), // merah sekolah, sama dengan website publik
+                'primary' => Color::hex('#1f7049'), // hijau madrasah, sama dengan website publik
             ])
-            ->font('Lexend Variable', provider: LocalFontProvider::class) // dibundel di tema, tanpa request ke luar
+            ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class) // dibundel di tema, tanpa request ke luar
             ->brandLogo(fn () => view('filament.components.brand-logo'))
             ->brandLogoHeight('2.5rem')
             ->brandName(fn (): string => SchoolProfile::current()->name ?: config('app.name'))
@@ -95,6 +96,7 @@ class OrtuPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                RedirectUnauthorizedPanelAccess::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,

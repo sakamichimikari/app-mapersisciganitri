@@ -28,7 +28,7 @@ class PasswordResetTest extends TestCase
         Notification::fake();
     }
 
-    private function staff(string $email = 'guru@sdn110.test'): User
+    private function staff(string $email = 'guru@mapersis.test'): User
     {
         $user = User::factory()->create(['email' => $email]);
         $user->assignRole(Roles::WALI_KELAS);
@@ -90,7 +90,7 @@ class PasswordResetTest extends TestCase
 
     public function test_parent_without_staff_role_gets_no_link_on_the_admin_panel(): void
     {
-        $parent = User::factory()->create(['email' => 'ortu@sdn110.test']);
+        $parent = User::factory()->create(['email' => 'ortu@mapersis.test']);
         $parent->assignRole(Roles::ORTU);
 
         $this->request('admin', $parent->email)->assertNotified('Permintaan diterima');

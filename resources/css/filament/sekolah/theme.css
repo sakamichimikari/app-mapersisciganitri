@@ -1,5 +1,5 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
-@import '@fontsource-variable/lexend';
+@import '@fontsource-variable/plus-jakarta-sans';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';

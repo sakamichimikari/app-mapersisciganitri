@@ -41,10 +41,10 @@ class ParentPortalTest extends TestCase
 
         $this->seed(RoleSeeder::class);
         foreach ([Roles::WALI_KELAS => 'wali.kelas', Roles::GURU_MAPEL => 'guru.mapel', Roles::ORTU => 'ortu'] as $role => $local) {
-            User::factory()->create(['email' => "{$local}@sdn110.test"])->assignRole($role);
+            User::factory()->create(['email' => "{$local}@mapersis.test"])->assignRole($role);
         }
         $this->seed(DemoAcademicSeeder::class);
-        $this->parent = User::where('email', 'ortu@sdn110.test')->first();
+        $this->parent = User::where('email', 'ortu@mapersis.test')->first();
         Notification::fake();
     }
 
@@ -168,7 +168,7 @@ class ParentPortalTest extends TestCase
 
     public function test_existing_staff_account_gets_parent_role_without_new_password(): void
     {
-        $teacher = User::where('email', 'wali.kelas@sdn110.test')->first();
+        $teacher = User::where('email', 'wali.kelas@mapersis.test')->first();
         [$token, $code] = $this->invite($this->guardianWithEmail($teacher->email));
 
         $page = Livewire::test(ActivateAccount::class, ['token' => $token])->set('code', $code)->call('checkCode');
@@ -221,6 +221,6 @@ class ParentPortalTest extends TestCase
         $admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
         $this->actingAs($admin)->get('/admin/undangan-ortu')->assertOk()->assertSee('Buat undangan untuk kelas ini');
-        $this->actingAs(User::where('email', 'wali.kelas@sdn110.test')->first())->get('/admin/undangan-ortu')->assertForbidden();
+        $this->actingAs(User::where('email', 'wali.kelas@mapersis.test')->first())->get('/admin/undangan-ortu')->assertForbidden();
     }
 }

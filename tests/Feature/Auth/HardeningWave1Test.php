@@ -214,7 +214,7 @@ class HardeningWave1Test extends TestCase
     public function test_subject_teacher_cannot_revoke_guardian_portal_access(): void
     {
         $this->seed(RoleSeeder::class);
-        $teacher = User::factory()->create(['email' => 'guru.mapel@sdn110.test']);
+        $teacher = User::factory()->create(['email' => 'guru.mapel@mapersis.test']);
         $teacher->assignRole(Roles::GURU_MAPEL);
         $this->seed(DemoAcademicSeeder::class);
 
@@ -266,9 +266,9 @@ class HardeningWave1Test extends TestCase
     public function test_change_request_history_is_not_callable_from_the_browser(): void
     {
         $this->seed(RoleSeeder::class);
-        User::factory()->create(['email' => 'ortu@sdn110.test'])->assignRole(Roles::ORTU);
+        User::factory()->create(['email' => 'ortu@mapersis.test'])->assignRole(Roles::ORTU);
         $this->seed(DemoAcademicSeeder::class);
-        $parent = User::where('email', 'ortu@sdn110.test')->first();
+        $parent = User::where('email', 'ortu@mapersis.test')->first();
         $child = Student::visibleToGuardian($parent)->first();
 
         Filament::setCurrentPanel('ortu');

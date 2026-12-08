@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
 
         foreach (Roles::labels() as $role => $label) {
             $user = User::firstOrCreate(
-                ['email' => str_replace('_', '.', $role).'@sdn110.test'],
+                ['email' => str_replace('_', '.', $role).'@mapersis.test'],
                 ['name' => "Demo {$label}", 'password' => 'password'],
             );
 

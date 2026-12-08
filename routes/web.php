@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\WebsitePreviewController;
 use App\Http\Controllers\Public\SiteController;
+use App\Http\Middleware\WebsiteMaintenanceMode;
 use App\Http\Controllers\Public\SitemapController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 | Panel admin (/admin) dan portal ortu (/ortu) didaftarkan oleh Filament.
 */
 
-Route::controller(SiteController::class)->group(function (): void {
+Route::controller(SiteController::class)->middleware(WebsiteMaintenanceMode::class)->group(function (): void {
     Route::get('/', 'home')->name('home');
     Route::get('/profil', 'profile')->name('profil');
     Route::get('/guru-dan-staf', 'staff')->name('guru.index');
@@ -31,3 +33,7 @@ Route::controller(SiteController::class)->group(function (): void {
 });
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+// Pratinjau website oleh staf saat mode perawatan menyala (App\Support\WebsiteMaintenance).
+Route::get('/pratinjau-web', [WebsitePreviewController::class, 'start'])->name('pratinjau.mulai');
+Route::get('/pratinjau-web/keluar', [WebsitePreviewController::class, 'stop'])->name('pratinjau.keluar');

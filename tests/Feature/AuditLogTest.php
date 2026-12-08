@@ -109,13 +109,13 @@ class AuditLogTest extends TestCase
 
     public function test_role_changes_and_failed_logins_are_recorded(): void
     {
-        $user = User::factory()->create(['email' => 'guru@sdn110.test']);
+        $user = User::factory()->create(['email' => 'guru@mapersis.test']);
         $user->assignRole(Roles::WALI_KELAS);
         $user->removeRole(Roles::WALI_KELAS);
         Role::create(['name' => 'piket', 'guard_name' => 'web']);
 
         Livewire::test(Login::class)
-            ->set('data.email', 'guru@sdn110.test')
+            ->set('data.email', 'guru@mapersis.test')
             ->set('data.password', 'salah')
             ->call('authenticate');
 

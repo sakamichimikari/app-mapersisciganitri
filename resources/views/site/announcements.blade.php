@@ -1,5 +1,5 @@
-<x-site.layout title="Pengumuman" description="Pengumuman resmi sekolah untuk orang tua dan siswa.">
-    <x-site.page-heading title="Pengumuman" intro="Informasi resmi sekolah untuk orang tua/wali dan peserta didik." />
+<x-site.layout title="Pengumuman" description="Pengumuman resmi madrasah untuk orang tua dan siswa.">
+    <x-site.page-heading title="Pengumuman" intro="Informasi resmi madrasah untuk orang tua/wali dan peserta didik." />
 
     <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         @forelse ($announcements as $announcement)

@@ -56,7 +56,7 @@ class PanelAccessTest extends TestCase
         $parent = User::factory()->create();
         $parent->assignRole(Roles::ORTU);
 
-        $this->actingAs($parent)->get('/admin')->assertForbidden();
+        $this->actingAs($parent)->get('/admin')->assertRedirect(route('home'));
     }
 
     public function test_staff_is_forbidden_from_parent_panel_over_http(): void
@@ -64,7 +64,7 @@ class PanelAccessTest extends TestCase
         $teacher = User::factory()->create();
         $teacher->assignRole(Roles::WALI_KELAS);
 
-        $this->actingAs($teacher)->get('/ortu')->assertForbidden();
+        $this->actingAs($teacher)->get('/ortu')->assertRedirect(route('home'));
     }
 
     public function test_guest_is_redirected_to_login(): void

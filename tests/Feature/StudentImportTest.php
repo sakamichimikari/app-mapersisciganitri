@@ -49,7 +49,7 @@ class StudentImportTest extends TestCase
         $writer = new Writer;
         $writer->openToFile($this->file);
         $writer->addRow(Row::fromValues(['Daftar Peserta Didik']));
-        $writer->addRow(Row::fromValues(['SDN 110 Pasirkaliki Komarabudi']));
+        $writer->addRow(Row::fromValues(['MA Persis Ciganitri']));
         $writer->addRow(Row::fromValues([]));
         $writer->addRow(Row::fromValues($headers ?? ['No', 'Nama', 'NIPD', 'JK', 'NISN', 'Tempat Lahir', 'Tanggal Lahir', 'NIK', 'Agama', 'Alamat', 'Rombel Saat Ini', 'Nama Ibu', 'HP', 'Kolom Lain']));
         foreach ($rows as $row) {

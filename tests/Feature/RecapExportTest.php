@@ -39,12 +39,12 @@ class RecapExportTest extends TestCase
 
         $this->seed(RoleSeeder::class);
         foreach ([Roles::WALI_KELAS => 'wali.kelas', Roles::GURU_MAPEL => 'guru.mapel', Roles::ORTU => 'ortu', Roles::KEPALA_SEKOLAH => 'kepala.sekolah'] as $role => $local) {
-            User::factory()->create(['email' => "{$local}@sdn110.test"])->assignRole($role);
+            User::factory()->create(['email' => "{$local}@mapersis.test"])->assignRole($role);
         }
         $this->seed(DemoAcademicSeeder::class);
 
-        $this->homeroom = User::where('email', 'wali.kelas@sdn110.test')->first();
-        $this->pjokTeacher = User::where('email', 'guru.mapel@sdn110.test')->first();
+        $this->homeroom = User::where('email', 'wali.kelas@mapersis.test')->first();
+        $this->pjokTeacher = User::where('email', 'guru.mapel@mapersis.test')->first();
         $this->class4a = Classroom::where('name', '4A')->first();
 
         Filament::setCurrentPanel('admin');
@@ -149,7 +149,7 @@ class RecapExportTest extends TestCase
 
     public function test_parents_cannot_open_recaps(): void
     {
-        $this->actingAs(User::where('email', 'ortu@sdn110.test')->first());
+        $this->actingAs(User::where('email', 'ortu@mapersis.test')->first());
 
         $this->assertFalse(ScoreRecap::canAccess());
         $this->assertFalse(AttendanceRecap::canAccess());

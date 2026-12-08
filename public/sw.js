@@ -1,5 +1,5 @@
 /*
- * Service worker SDN 110: hanya agar aplikasi bisa dipasang di layar utama HP.
+ * Service worker MA Persis Ciganitri: hanya agar aplikasi bisa dipasang di layar utama HP.
  * SENGAJA tidak menyimpan cache apa pun (docs 08 C8): data siswa tidak boleh tertinggal
  * di perangkat bersama. Semua permintaan langsung ke jaringan.
  */

@@ -71,7 +71,7 @@ class SchoolProfileSettings extends Page
                     Tab::make('Identitas')->schema([
                         Grid::make(3)->schema([
                             TextInput::make('name')->label('Nama sekolah')->required()->columnSpan(2),
-                            TextInput::make('short_name')->label('Nama singkat')->placeholder('SDN 110 Pasirkaliki'),
+                            TextInput::make('short_name')->label('Nama singkat')->placeholder('MA Persis Ciganitri'),
                             TextInput::make('npsn')->label('NPSN'),
                             TextInput::make('status')->label('Status')->placeholder('Negeri'),
                             TextInput::make('founded_year')->label('Tahun berdiri')->numeric()->minValue(1900)->maxValue(2100),

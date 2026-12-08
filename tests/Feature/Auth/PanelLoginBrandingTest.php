@@ -28,15 +28,19 @@ class PanelLoginBrandingTest extends TestCase
         $this->get('/admin/login')
             ->assertOk()
             ->assertSee('Admin, Guru/Staff')
-            ->assertSee('SDN 110 PASIRKALIKI KOMARABUDI')
+            ->assertSee('MA PERSIS CIGANITRI')
             ->assertSee('Logo '.$school->name)
-            ->assertSee('sekolah/logo-sekolah.png');
+            ->assertSee('sekolah/logo-sekolah.png')
+            ->assertSee('Kembali ke beranda')
+            ->assertSee(route('home'));
 
         $this->get('/ortu/login')
             ->assertOk()
             ->assertSee('Orang Tua')
-            ->assertSee('SDN 110 PASIRKALIKI KOMARABUDI')
+            ->assertSee('MA PERSIS CIGANITRI')
             ->assertSee('Logo '.$school->name)
-            ->assertSee('sekolah/logo-sekolah.png');
+            ->assertSee('sekolah/logo-sekolah.png')
+            ->assertSee('Kembali ke beranda')
+            ->assertSee(route('home'));
     }
 }

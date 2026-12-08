@@ -30,7 +30,7 @@
 
             <div>
                 <label for="cf-subject" class="font-medium">Perihal <span class="font-normal text-tinta-pudar">(opsional)</span></label>
-                <input id="cf-subject" type="text" wire:model="subject" placeholder="Contoh: Pindah sekolah, SPMB, legalisir"
+                <input id="cf-subject" type="text" wire:model="subject" placeholder="Contoh: Mutasi santri, SPMB, legalisir"
                        @class([$field, 'border-tinta/20'])>
             </div>
 

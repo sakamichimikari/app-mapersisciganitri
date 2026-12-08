@@ -1,5 +1,5 @@
-<x-site.layout title="Profil Sekolah" :description="$school->vision">
-    <x-site.page-heading title="Profil Sekolah" :intro="$school->name" />
+<x-site.layout title="Profil Madrasah" :description="$school->vision">
+    <x-site.page-heading title="Profil Madrasah" :intro="$school->name" />
 
     <div class="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_20rem]">
         <div class="max-w-2xl space-y-12">
@@ -25,15 +25,15 @@
             @endif
 
             @if (! $school->vision && ! $school->mission && ! $school->history)
-                <p class="text-tinta-pudar">Profil lengkap sekolah sedang dalam tahap pembaruan.</p>
+                <p class="text-tinta-pudar">Profil lengkap madrasah sedang dalam tahap pembaruan.</p>
             @endif
         </div>
 
         <aside class="space-y-8">
             <dl class="rounded-lg border border-garis-muda bg-white p-5">
-                <h2 class="font-semibold">Data Sekolah</h2>
+                <h2 class="font-semibold">Data Madrasah</h2>
                 @foreach ([
-                    'Kepala Sekolah' => $school->headmaster_name,
+                    'Kepala Madrasah' => $school->headmaster_name,
                     'NPSN' => $school->npsn,
                     'Status' => $school->status,
                     'Akreditasi' => $school->accreditation,

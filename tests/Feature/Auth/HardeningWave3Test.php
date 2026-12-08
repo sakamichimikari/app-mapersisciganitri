@@ -57,13 +57,13 @@ class HardeningWave3Test extends TestCase
 
         $this->seed(RoleSeeder::class);
         foreach ([Roles::WALI_KELAS => 'wali.kelas', Roles::GURU_MAPEL => 'guru.mapel', Roles::ORTU => 'ortu'] as $role => $local) {
-            User::factory()->create(['email' => "{$local}@sdn110.test"])->assignRole($role);
+            User::factory()->create(['email' => "{$local}@mapersis.test"])->assignRole($role);
         }
         $this->seed(DemoAcademicSeeder::class);
 
-        $this->parent = User::where('email', 'ortu@sdn110.test')->first();
-        $this->homeroom = User::where('email', 'wali.kelas@sdn110.test')->first();
-        $this->subjectTeacher = User::where('email', 'guru.mapel@sdn110.test')->first();
+        $this->parent = User::where('email', 'ortu@mapersis.test')->first();
+        $this->homeroom = User::where('email', 'wali.kelas@mapersis.test')->first();
+        $this->subjectTeacher = User::where('email', 'guru.mapel@mapersis.test')->first();
         $this->admin = User::factory()->create();
         $this->admin->assignRole(Roles::SUPER_ADMIN);
         $this->child = Student::visibleToGuardian($this->parent)->first();
@@ -157,7 +157,7 @@ class HardeningWave3Test extends TestCase
     {
         $guardian = Guardian::where('user_id', $this->parent->id)->first();
 
-        foreach (['backups/sdn110/2026-11-14.zip', 'pengajuan/../.env', '/etc/passwd'] as $path) {
+        foreach (['backups/mapersis/2026-11-14.zip', 'pengajuan/../.env', '/etc/passwd'] as $path) {
             try {
                 app(ChangeRequests::class)->submit($this->parent, $this->child, $guardian, ['student.address' => 'Jl. Uji'], $path);
                 $this->fail("Path {$path} harus ditolak.");
@@ -253,9 +253,9 @@ class HardeningWave3Test extends TestCase
         $this->app['env'] = 'production';
         config([
             'app.debug' => false, 'app.key' => 'base64:'.base64_encode(random_bytes(32)), 'session.secure' => true, 'session.http_only' => true,
-            'session.driver' => 'database', 'mail.default' => 'smtp', 'mail.from.address' => 'no-reply@sdn110pasirkaliki.sch.id',
+            'session.driver' => 'database', 'mail.default' => 'smtp', 'mail.from.address' => 'no-reply@mapersisciganitri.sch.id',
             'app.blind_index_key' => base64_encode(random_bytes(32)), 'backup.backup.password' => 'rahasia-backup',
-            'backup.notifications.mail.to' => 'operator@sdn110pasirkaliki.sch.id', 'services.turnstile.secret' => 'secret',
+            'backup.notifications.mail.to' => 'operator@mapersisciganitri.sch.id', 'services.turnstile.secret' => 'secret',
             'security.csp_mode' => 'report-only',
         ]);
 

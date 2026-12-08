@@ -32,11 +32,11 @@ class AttendanceTest extends TestCase
 
         $this->seed(RoleSeeder::class);
         foreach ([Roles::WALI_KELAS => 'wali.kelas', Roles::GURU_MAPEL => 'guru.mapel', Roles::ORTU => 'ortu', Roles::KEPALA_SEKOLAH => 'kepala.sekolah'] as $role => $local) {
-            User::factory()->create(['email' => "{$local}@sdn110.test"])->assignRole($role);
+            User::factory()->create(['email' => "{$local}@mapersis.test"])->assignRole($role);
         }
         $this->seed(DemoAcademicSeeder::class);
 
-        $this->homeroom = User::where('email', 'wali.kelas@sdn110.test')->first();
+        $this->homeroom = User::where('email', 'wali.kelas@mapersis.test')->first();
         $this->admin = User::factory()->create();
         $this->admin->assignRole(Roles::SUPER_ADMIN);
         $this->admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
@@ -128,8 +128,8 @@ class AttendanceTest extends TestCase
 
     public function test_subject_teachers_and_parents_cannot_record_attendance(): void
     {
-        $this->actingAs(User::where('email', 'guru.mapel@sdn110.test')->first())->get('/admin/absensi')->assertForbidden();
-        $this->actingAs(User::where('email', 'ortu@sdn110.test')->first())->get('/admin/absensi')->assertForbidden();
+        $this->actingAs(User::where('email', 'guru.mapel@mapersis.test')->first())->get('/admin/absensi')->assertForbidden();
+        $this->actingAs(User::where('email', 'ortu@mapersis.test')->first())->get('/admin/absensi')->assertRedirect(route('home'));
         $this->actingAs($this->homeroom)->get('/admin/absensi')->assertOk()->assertSee('Simpan absensi');
     }
 
@@ -142,7 +142,7 @@ class AttendanceTest extends TestCase
             }
         }
 
-        $this->actingAs(User::where('email', 'kepala.sekolah@sdn110.test')->first());
+        $this->actingAs(User::where('email', 'kepala.sekolah@mapersis.test')->first());
         $rows = Livewire::test(AttendanceRecap::class)->set('classroomId', $this->class4a->id)->instance()->rows();
 
         $row = $rows->firstWhere('name', $student->name);

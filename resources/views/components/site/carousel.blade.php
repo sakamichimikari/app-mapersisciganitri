@@ -18,7 +18,7 @@
      x-init="start()"
      @mouseenter="stop()" @mouseleave="start()" @focusin="stop()" @focusout="start()"
      class="relative"
-     role="region" aria-roledescription="carousel" aria-label="Foto kegiatan sekolah">
+     role="region" aria-roledescription="carousel" aria-label="Foto kegiatan madrasah">
 
     <div class="relative aspect-[4/3] overflow-hidden rounded-lg bg-garis-muda shadow-[0_2px_0_var(--color-garis-muda),0_12px_32px_-12px_rgb(31_42_68/0.35)] sm:aspect-video">
         @foreach ($slides as $i => $slide)

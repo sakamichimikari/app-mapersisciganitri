@@ -1,5 +1,7 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/lexend';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource/amiri/400.css';
+@import '@fontsource/amiri/700.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -7,23 +9,23 @@
 @source '../**/*.js';
 
 /*
- * Website publik SDN 110 Pasirkaliki Komarabudi (docs 03 §3a).
+ * Website publik MA Persis Ciganitri (docs 03 §3a).
  * Gaya formal/institusional (arahan user 14 Nov 2026): tanpa motif dekoratif.
- * Warna sementara; ganti dengan warna resmi sekolah bila sudah ada (docs 10 B2).
+ * Warna & huruf mengikuti identitas web PSB madrasah: hijau logo + emas, Plus Jakarta Sans.
  */
 @theme {
-    --font-sans: 'Lexend Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
-    --color-merah: #b3261e;        /* merah seragam */
-    --color-merah-tua: #8c1d17;
-    --color-merah-muda: #fbeceb;
-    --color-tinta: #1f2a44;        /* tinta biru tua: teks utama */
-    --color-tinta-pudar: #4a5572;  /* teks sekunder (kontras ≥ 7:1 di atas kertas) */
-    --color-garis: #3d6fb6;        /* biru garis buku */
-    --color-garis-muda: #dce6f5;
-    --color-kertas: #fbfcfe;       /* putih kertas, dingin (bukan krem) */
-    --color-stabilo: #f6c343;      /* hanya untuk pengumuman penting */
-    --color-stabilo-muda: #fff6d9;
+    --color-merah: #1f7049;        /* hijau utama logo (nama token lama dipertahankan) */
+    --color-merah-tua: #19593b;
+    --color-merah-muda: #eef8f2;
+    --color-tinta: #13261d;        /* hijau sangat tua: teks utama & header */
+    --color-tinta-pudar: #475a50;  /* teks sekunder (kontras ≥ 7:1 di atas kertas) */
+    --color-garis: #268a59;        /* hijau tautan */
+    --color-garis-muda: #dbe9e1;
+    --color-kertas: #fbfcfb;       /* putih bersih */
+    --color-stabilo: #fde81a;      /* emas logo: tombol Info PSB & penanda aktif */
+    --color-stabilo-muda: #fffbd6;
 }
 
 @layer base {
@@ -39,7 +41,7 @@
 
     .site-main h1,
     .site-main h2 {
-        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 800;
         letter-spacing: -0.025em;
     }
 
@@ -84,7 +86,7 @@
     }
 
     .site-display {
-        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 800;
         letter-spacing: -0.035em;
     }
 
@@ -113,15 +115,15 @@
         border: 1px solid var(--color-garis-muda);
         border-radius: 0.75rem;
         background-color: #fff;
-        box-shadow: 0 12px 30px -24px rgb(31 42 68 / 45%);
+        box-shadow: 0 12px 30px -24px rgb(19 38 29 / 45%);
     }
 
     .site-home-hero {
-        background-color: #f8f9fc;
+        background-color: #f6f9f7;
     }
 
     .site-home-slides {
-        background-color: #f8f9fc;
+        background-color: #f6f9f7;
     }
 
     .site-home-stats {
@@ -131,12 +133,12 @@
 
     .site-stat-card {
         min-height: 20rem;
-        border: 1px solid #e8edf2;
+        border: 1px solid #e3ece6;
         border-top: 5px solid var(--color-garis);
         border-radius: 1.25rem;
         background-color: #fff;
         padding: 2rem;
-        box-shadow: 0 16px 38px -30px rgb(31 42 68 / 45%);
+        box-shadow: 0 16px 38px -30px rgb(19 38 29 / 45%);
     }
 
     .site-stat-icon {
@@ -145,24 +147,24 @@
         height: 4.5rem;
         align-items: center;
         justify-content: center;
-        border: 1px solid #d5e7ef;
+        border: 1px solid #d5efe0;
         border-radius: 1.25rem;
-        background-color: #e8f5fb;
-        color: #0879b9;
+        background-color: #eef8f2;
+        color: #1f7049;
     }
 
     .site-primary-button {
-        box-shadow: 0 8px 18px -10px rgb(140 29 23 / 65%);
+        box-shadow: 0 8px 18px -10px rgb(25 89 59 / 65%);
         transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
     }
 
     .site-primary-button:hover {
         transform: translateY(-1px);
-        box-shadow: 0 12px 20px -10px rgb(140 29 23 / 70%);
+        box-shadow: 0 12px 20px -10px rgb(25 89 59 / 70%);
     }
 
     .site-home-overview {
-        background-color: #f7f9fc;
+        background-color: #f6f9f7;
     }
 
     .site-home-overview .site-panel {
@@ -182,8 +184,8 @@
 
     .site-news-card:hover {
         transform: translateY(-3px);
-        border-color: rgb(61 111 182 / 45%);
-        box-shadow: 0 16px 30px -22px rgb(31 42 68 / 55%);
+        border-color: rgb(38 138 89 / 45%);
+        box-shadow: 0 16px 30px -22px rgb(19 38 29 / 55%);
     }
 
     .site-news-card img,
@@ -193,7 +195,7 @@
 
     .site-greeting {
         border-top: 1px solid var(--color-garis-muda);
-        background-color: #f8f9fc;
+        background-color: #f6f9f7;
     }
 
     .site-home-feature {
@@ -224,7 +226,7 @@
 
     .site-home-location {
         border-block: 1px solid var(--color-garis-muda);
-        background-color: #f1f4f8;
+        background-color: #eff5f1;
     }
 
     .site-footer {
@@ -280,4 +282,119 @@
     .isi-artikel td {
         @apply border-b border-garis-muda px-3 py-2 align-top;
     }
+}
+
+/*
+ * Beranda: selaras dengan halaman SPMB madrasah (keputusan user 8 Des 2026):
+ * hero hijau bermotif bintang, aksen emas, kartu bergaris emas.
+ */
+@theme {
+    --color-hijau-50: #eef8f2;
+    --color-hijau-100: #d5efe0;
+    --color-hijau-200: #aadfc2;
+    --color-hijau-600: #268a59;
+    --color-hijau-700: #1f7049;
+    --color-hijau-800: #19593b;
+    --color-hijau-900: #134530;
+    --color-hijau-950: #0b2a1d;
+    --color-emas-300: #fff27a;
+    --color-emas-400: #fde81a;
+    --color-emas-500: #c9b400;
+    --color-krem-50: #fdfbf4;
+}
+
+@utility latar-hero {
+    background-color: var(--color-hijau-800);
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1'%3E%3Cpath d='M30 0l8.8 21.2L60 30l-21.2 8.8L30 60l-8.8-21.2L0 30l21.2-8.8z'/%3E%3Ccircle cx='30' cy='30' r='9'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(135deg, var(--color-hijau-950) 0%, var(--color-hijau-800) 55%, var(--color-hijau-600) 100%);
+}
+
+@utility pola-terang {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23268a59' stroke-opacity='0.07' stroke-width='1'%3E%3Cpath d='M28 4l7 17 17 7-17 7-7 17-7-17-17-7 17-7z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@utility kartu-emas {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+    border: 1px solid #e3ece6;
+    background-color: #fff;
+    box-shadow: 0 10px 30px -24px rgb(19 38 29 / 45%);
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--color-hijau-600), var(--color-emas-400), var(--color-hijau-600));
+    }
+}
+
+@keyframes putar-pelan {
+    to { transform: rotate(360deg); }
+}
+
+@utility putar-pelan {
+    animation: putar-pelan 90s linear infinite;
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@utility teks-emas {
+    background: linear-gradient(90deg, var(--color-emas-300), var(--color-emas-400), #f5d90a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ===== Gaya Islami klasik (beranda) ===== */
+@theme {
+    --font-klasik: 'Amiri', 'Times New Roman', serif;
+}
+
+@utility pola-girih {
+    background-color: var(--color-hijau-900);
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23fde81a' stroke-opacity='0.11' stroke-width='1'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3Crect x='-9' y='-9' width='18' height='18' transform='rotate(45 0 0)'/%3E%3Crect x='71' y='-9' width='18' height='18' transform='rotate(45 80 0)'/%3E%3Crect x='-9' y='71' width='18' height='18' transform='rotate(45 0 80)'/%3E%3Crect x='71' y='71' width='18' height='18' transform='rotate(45 80 80)'/%3E%3Cpath d='M40 0v9M40 71v9M0 40h9M71 40h9'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(ellipse at 50% 0%, var(--color-hijau-700) 0%, var(--color-hijau-900) 55%, var(--color-hijau-950) 100%);
+}
+
+@utility pola-girih-terang {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23268a59' stroke-opacity='0.08' stroke-width='1'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* pita ornamen: deretan bintang emas di antara dua garis */
+@utility pita-ornamen {
+    height: 1.75rem;
+    border-block: 2px solid var(--color-emas-500);
+    background-color: var(--color-hijau-950);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='24' viewBox='0 0 36 24'%3E%3Cpath fill='%23fde81a' fill-opacity='0.8' d='M18 4l2.2 5.8L26 12l-5.8 2.2L18 20l-2.2-5.8L10 12l5.8-2.2z'/%3E%3Ccircle cx='0' cy='12' r='1.6' fill='%23fde81a' fill-opacity='0.6'/%3E%3Ccircle cx='36' cy='12' r='1.6' fill='%23fde81a' fill-opacity='0.6'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: center;
+}
+
+/* bingkai ganda emas ala naskah klasik */
+@utility bingkai-ganda {
+    position: relative;
+    border: 1px solid color-mix(in srgb, var(--color-emas-500) 70%, transparent);
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 6px;
+        border: 1px solid color-mix(in srgb, var(--color-emas-500) 35%, transparent);
+        border-radius: inherit;
+        pointer-events: none;
+    }
+}
+
+/* bentuk lengkung mihrab */
+@utility lengkung {
+    border-top-left-radius: 50% 9rem;
+    border-top-right-radius: 50% 9rem;
+}
+
+@utility lengkung-kecil {
+    border-top-left-radius: 50% 4.5rem;
+    border-top-right-radius: 50% 4.5rem;
 }

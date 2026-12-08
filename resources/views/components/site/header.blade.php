@@ -10,7 +10,6 @@
             ['label' => 'Ekstrakurikuler', 'route' => 'ekskul.index', 'active' => 'ekskul.*'],
             ['label' => 'Galeri Kegiatan', 'route' => 'galeri.index', 'active' => 'galeri.*'],
         ]],
-        ['label' => 'SPMB', 'route' => 'spmb', 'active' => 'spmb'],
         ['label' => 'Kontak', 'route' => 'kontak', 'active' => 'kontak'],
     ];
 @endphp
@@ -21,7 +20,7 @@
             <x-site.logo class="size-11 shrink-0 rounded-full border border-garis-muda bg-white p-1 shadow-sm" />
             <span class="min-w-0 leading-tight">
                 <span class="block truncate text-[0.95rem] font-semibold tracking-tight">{{ \Illuminate\Support\Str::upper($school->name ?: config('app.name')) }}</span>
-                <span class="mt-0.5 block truncate text-[0.68rem] font-medium uppercase tracking-[0.12em] text-white/70">{{ $school->city ?: 'Kota Bandung' }}</span>
+                <span class="mt-0.5 block truncate text-[0.68rem] font-medium uppercase tracking-[0.12em] text-white/70">{{ $school->city ?: 'Kabupaten Bandung' }}</span>
             </span>
         </a>
 
@@ -73,6 +72,10 @@
             </ul>
         </nav>
 
+        <a href="{{ config('services.psb.url') }}" class="hidden min-h-10 shrink-0 items-center rounded-md bg-stabilo px-4 text-[0.95rem] font-bold text-tinta shadow-sm hover:bg-white lg:inline-flex">
+            Info SPMB
+        </a>
+
         <button type="button"
                 class="inline-flex size-11 items-center justify-center rounded-md text-white hover:bg-white/10 lg:hidden"
                 @click="open = ! open"
@@ -120,6 +123,9 @@
                     </li>
                 @endif
             @endforeach
+            <li class="py-3">
+                <a href="{{ config('services.psb.url') }}" class="flex min-h-12 items-center justify-center rounded-md bg-stabilo px-4 text-base font-bold text-tinta">Info SPMB</a>
+            </li>
         </ul>
     </nav>
 </header>

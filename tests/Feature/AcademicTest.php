@@ -40,15 +40,15 @@ class AcademicTest extends TestCase
 
         $this->seed(RoleSeeder::class);
         foreach ([Roles::WALI_KELAS => 'wali.kelas', Roles::GURU_MAPEL => 'guru.mapel', Roles::ORTU => 'ortu', Roles::KEPALA_SEKOLAH => 'kepala.sekolah', Roles::SUPER_ADMIN => 'super.admin'] as $role => $local) {
-            User::factory()->create(['email' => "{$local}@sdn110.test", 'password' => 'rahasia-benar'])->assignRole($role);
+            User::factory()->create(['email' => "{$local}@mapersis.test", 'password' => 'rahasia-benar'])->assignRole($role);
         }
         $this->seed(DemoAcademicSeeder::class);
 
-        $this->homeroom = User::where('email', 'wali.kelas@sdn110.test')->first();
-        $this->pjokTeacher = User::where('email', 'guru.mapel@sdn110.test')->first();
-        $this->parent = User::where('email', 'ortu@sdn110.test')->first();
-        $this->headmaster = User::where('email', 'kepala.sekolah@sdn110.test')->first();
-        $this->superAdmin = User::where('email', 'super.admin@sdn110.test')->first();
+        $this->homeroom = User::where('email', 'wali.kelas@mapersis.test')->first();
+        $this->pjokTeacher = User::where('email', 'guru.mapel@mapersis.test')->first();
+        $this->parent = User::where('email', 'ortu@mapersis.test')->first();
+        $this->headmaster = User::where('email', 'kepala.sekolah@mapersis.test')->first();
+        $this->superAdmin = User::where('email', 'super.admin@mapersis.test')->first();
         $this->superAdmin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
         Filament::setCurrentPanel('admin');
@@ -177,6 +177,6 @@ class AcademicTest extends TestCase
     {
         $child = Student::visibleToGuardian($this->parent)->first();
 
-        $this->actingAs($this->parent)->get("/admin/siswa/{$child->ulid}")->assertForbidden();
+        $this->actingAs($this->parent)->get("/admin/siswa/{$child->ulid}")->assertRedirect(route('home'));
     }
 }

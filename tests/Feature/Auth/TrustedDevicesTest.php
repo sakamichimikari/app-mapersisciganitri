@@ -33,7 +33,7 @@ class TrustedDevicesTest extends TestCase
         Filament::setCurrentPanel('admin');
     }
 
-    private function userWithRole(string $role, string $email = 'guru@sdn110.test'): User
+    private function userWithRole(string $role, string $email = 'guru@mapersis.test'): User
     {
         $user = User::factory()->create(['email' => $email, 'password' => 'rahasia-benar']);
         $user->assignRole($role);
@@ -136,7 +136,7 @@ class TrustedDevicesTest extends TestCase
         $this->assertNull($devices->trust($admin, Request::create('/')));
 
         // Perangkat lama dari sebelum dinaikkan jadi Super Admin juga tidak berlaku lagi.
-        $teacher = $this->userWithRole(Roles::WALI_KELAS, 'naik@sdn110.test');
+        $teacher = $this->userWithRole(Roles::WALI_KELAS, 'naik@mapersis.test');
         $devices->trust($teacher, Request::create('/'));
         $token = Cookie::queued($devices->cookieName($teacher))->getValue();
         $teacher->syncRoles([Roles::SUPER_ADMIN]);
@@ -148,8 +148,8 @@ class TrustedDevicesTest extends TestCase
     public function test_device_trust_expires_and_cookie_of_another_user_is_useless(): void
     {
         $devices = app(TrustedDevices::class);
-        $parent = $this->userWithRole(Roles::ORTU, 'ortu@sdn110.test');
-        $other = $this->userWithRole(Roles::ORTU, 'ortu2@sdn110.test');
+        $parent = $this->userWithRole(Roles::ORTU, 'ortu@mapersis.test');
+        $other = $this->userWithRole(Roles::ORTU, 'ortu2@mapersis.test');
 
         $devices->trust($parent, Request::create('/'));
         $token = Cookie::queued($devices->cookieName($parent))->getValue();
@@ -175,7 +175,7 @@ class TrustedDevicesTest extends TestCase
     {
         $devices = app(TrustedDevices::class);
         $user = $this->userWithRole(Roles::WALI_KELAS);
-        $intruder = $this->userWithRole(Roles::WALI_KELAS, 'lain@sdn110.test');
+        $intruder = $this->userWithRole(Roles::WALI_KELAS, 'lain@mapersis.test');
 
         $own = $devices->trust($user, Request::create('/', server: ['HTTP_USER_AGENT' => 'Mozilla/5.0 (Linux; Android 14) Chrome/130.0 Mobile Safari/537.36']));
         $foreign = $devices->trust($intruder, Request::create('/'));
@@ -195,7 +195,7 @@ class TrustedDevicesTest extends TestCase
 
     public function test_sign_out_everywhere_else_forgets_all_devices(): void
     {
-        $user = $this->userWithRole(Roles::ORTU, 'ortu@sdn110.test');
+        $user = $this->userWithRole(Roles::ORTU, 'ortu@mapersis.test');
         app(TrustedDevices::class)->trust($user, Request::create('/'));
         Filament::setCurrentPanel('ortu');
 

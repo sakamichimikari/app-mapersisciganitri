@@ -17,6 +17,7 @@ use App\Models\Slide;
 use App\Models\SpmbInfo;
 use App\Models\Staff;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Cache;
@@ -193,9 +194,10 @@ class SiteController extends Controller implements HasMiddleware
         ]);
     }
 
-    public function spmb(): View
+    /** Info SPMB dikelola di web SPMB madrasah (aplikasi terpisah), jadi diarahkan ke sana. */
+    public function spmb(): RedirectResponse
     {
-        return view('site.spmb', ['spmb' => SpmbInfo::active()]);
+        return redirect()->away(config('services.psb.url'));
     }
 
     public function contact(): View

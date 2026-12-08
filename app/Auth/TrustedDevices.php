@@ -112,7 +112,7 @@ class TrustedDevices
 
     public function cookieName(User $user): string
     {
-        return 'sdn110_device_'.substr(hash('sha256', 'user:'.$user->getKey()), 0, 16);
+        return 'mapersis_device_'.substr(hash('sha256', 'user:'.$user->getKey()), 0, 16);
     }
 
     /** Simpan sebagian IP saja (cukup untuk dikenali pemilik, tidak untuk melacak). */

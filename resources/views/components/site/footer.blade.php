@@ -1,4 +1,5 @@
-<footer class="site-footer mt-20 border-t-4 border-merah text-white">
+<footer class="site-footer mt-20 text-white">
+    <div class="pita-ornamen" aria-hidden="true"></div>
     <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
             <div class="flex items-center gap-3">
@@ -50,7 +51,7 @@
         <div>
             <h2 class="font-semibold">Tautan</h2>
             <ul class="mt-3 space-y-2 text-white/80">
-                <li><a href="{{ route('spmb') }}" class="hover:text-white">Informasi SPMB</a></li>
+                <li><a href="{{ config('services.psb.url') }}" class="hover:text-white">Info SPMB</a></li>
                 <li><a href="{{ route('pengumuman.index') }}" class="hover:text-white">Pengumuman</a></li>
                 <li><a href="{{ route('unduhan.index') }}" class="hover:text-white">Unduhan Dokumen</a></li>
                 <li><a href="{{ url('/ortu') }}" class="hover:text-white">Portal Orang Tua/Wali</a></li>

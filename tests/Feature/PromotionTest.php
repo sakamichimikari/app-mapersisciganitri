@@ -34,7 +34,7 @@ class PromotionTest extends TestCase
 
         $this->seed(RoleSeeder::class);
         foreach ([Roles::WALI_KELAS => 'wali.kelas', Roles::GURU_MAPEL => 'guru.mapel', Roles::ORTU => 'ortu', Roles::KEPALA_SEKOLAH => 'kepala.sekolah'] as $role => $local) {
-            User::factory()->create(['email' => "{$local}@sdn110.test"])->assignRole($role);
+            User::factory()->create(['email' => "{$local}@mapersis.test"])->assignRole($role);
         }
         $this->seed(DemoAcademicSeeder::class);
 
@@ -96,9 +96,9 @@ class PromotionTest extends TestCase
 
     public function test_wizard_requires_identity_confirmation_and_only_operators_can_open_it(): void
     {
-        $this->actingAs(User::where('email', 'kepala.sekolah@sdn110.test')->first());
+        $this->actingAs(User::where('email', 'kepala.sekolah@mapersis.test')->first());
         $this->assertFalse(PromoteStudents::canAccess());
-        $this->actingAs(User::where('email', 'wali.kelas@sdn110.test')->first());
+        $this->actingAs(User::where('email', 'wali.kelas@mapersis.test')->first());
         $this->assertFalse(PromoteStudents::canAccess());
 
         $this->actingAs($this->admin);
@@ -133,7 +133,7 @@ class PromotionTest extends TestCase
 
     public function test_parent_access_ends_after_grace_period(): void
     {
-        $parent = User::where('email', 'ortu@sdn110.test')->first();
+        $parent = User::where('email', 'ortu@mapersis.test')->first();
         $child = Student::whereHas('guardians', fn ($q) => $q->where('user_id', $parent->id))->first();
 
         $child->update(['status' => 'lulus']);

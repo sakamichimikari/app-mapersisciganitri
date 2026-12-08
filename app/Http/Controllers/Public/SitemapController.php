@@ -32,7 +32,6 @@ class SitemapController extends Controller implements HasMiddleware
             ['loc' => route('ekskul.index'), 'lastmod' => null],
             ['loc' => route('galeri.index'), 'lastmod' => null],
             ['loc' => route('unduhan.index'), 'lastmod' => null],
-            ['loc' => route('spmb'), 'lastmod' => null],
             ['loc' => route('kontak'), 'lastmod' => null],
         ])
             ->merge(Post::published()->latest('published_at')->get(['slug', 'updated_at'])

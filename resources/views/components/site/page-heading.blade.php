@@ -8,7 +8,7 @@
                 {{ $back['label'] }}
             </a>
         @endif
-        <p class="site-eyebrow mb-3">{{ $school->short_name ?: $school->name }} <span class="mx-1 text-stabilo" aria-hidden="true">/</span> Kota Bandung</p>
+        <p class="site-eyebrow mb-3">{{ $school->short_name ?: $school->name }} <span class="mx-1 text-stabilo" aria-hidden="true">/</span> {{ $school->city ?: 'Kabupaten Bandung' }}</p>
         <h1 class="site-display max-w-3xl text-3xl font-semibold leading-tight text-balance sm:text-4xl">{{ $title }}</h1>
         @if ($intro)
             <p class="mt-3 max-w-2xl text-lg leading-relaxed text-tinta-pudar">{{ $intro }}</p>

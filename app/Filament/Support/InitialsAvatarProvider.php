@@ -26,7 +26,7 @@ class InitialsAvatarProvider implements AvatarProvider
 
         $initials = e($initials === '' ? '?' : $initials);
 
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#b3261e"/>'
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1f7049"/>'
             .'<text x="50%" y="50%" dy=".35em" text-anchor="middle" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700">'.$initials.'</text></svg>';
 
         return 'data:image/svg+xml;base64,'.base64_encode($svg);

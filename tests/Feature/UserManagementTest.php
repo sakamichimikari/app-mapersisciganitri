@@ -60,6 +60,7 @@ class UserManagementTest extends TestCase
     public function test_parent_role_cannot_be_given_from_this_menu(): void
     {
         Livewire::test(CreateUser::class)
+            ->assertSee('Akun orang tua/wali dibuat melalui Akademik > Undangan orang tua')
             ->fillForm([
                 'name' => 'Penyusup', 'email' => 'x@contoh.test', 'role_names' => [Roles::ORTU],
                 'password' => 'kalimat-panjang-123', 'password_confirmation' => 'kalimat-panjang-123',

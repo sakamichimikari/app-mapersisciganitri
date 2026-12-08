@@ -12,6 +12,7 @@ use App\Filament\Auth\RequestPasswordReset;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Support\InitialsAvatarProvider;
 use App\Http\Middleware\EnforceSessionTimeouts;
+use App\Http\Middleware\RedirectUnauthorizedPanelAccess;
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\SchoolProfile;
 use App\Notifications\Auth\EmailOtpCode;
@@ -62,9 +63,9 @@ class AdminPanelProvider extends PanelProvider
                     ->codeNotification(EmailOtpCode::class),
             ])
             ->colors([
-                'primary' => Color::hex('#b3261e'), // merah sekolah, sama dengan website publik
+                'primary' => Color::hex('#1f7049'), // hijau madrasah, sama dengan website publik
             ])
-            ->font('Lexend Variable', provider: LocalFontProvider::class) // dibundel di tema, tanpa request ke luar
+            ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class) // dibundel di tema, tanpa request ke luar
             // Rasa aplikasi di HP: pindah halaman tanpa muat ulang, bisa dipasang (PWA), tab bar bawah.
             ->spa()
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.pwa-head'))
@@ -85,6 +86,11 @@ class AdminPanelProvider extends PanelProvider
                     ->label('Perangkat & sesi')
                     ->icon('heroicon-o-device-phone-mobile')
                     ->url(fn (): string => DevicesAndSessions::getUrl()),
+                Action::make('previewWebsite')
+                    ->label('Pratinjau web')
+                    ->icon('heroicon-o-eye')
+                    ->url(fn (): string => route('pratinjau.mulai'))
+                    ->openUrlInNewTab(),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([])
@@ -94,6 +100,7 @@ class AdminPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                RedirectUnauthorizedPanelAccess::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,

@@ -8,7 +8,7 @@
 @php
     $siteName = $school->name ?: config('app.name');
     $pageTitle = $title ? "{$title} | " . ($school->short_name ?: $siteName) : $siteName;
-    $metaDescription = \Illuminate\Support\Str::limit($description ?: "Website resmi {$siteName}: berita, agenda, pengumuman, info SPMB, dan kontak sekolah.", 160);
+    $metaDescription = \Illuminate\Support\Str::limit($description ?: "Website resmi {$siteName}: berita, agenda, pengumuman, info SPMB, dan kontak madrasah.", 160);
     $ogImage = $image ?: ($school->logo ? \Illuminate\Support\Facades\Storage::disk('public')->url($school->logo) : null);
     $important = \App\Models\Announcement::visible()->where('is_important', true)->first();
 @endphp
@@ -21,7 +21,7 @@
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $metaDescription }}">
     <link rel="canonical" href="{{ url()->current() }}">
-    <meta name="theme-color" content="#b3261e">
+    <meta name="theme-color" content="#13261d">
 
     <meta property="og:site_name" content="{{ $siteName }}">
     <meta property="og:type" content="{{ $type }}">
@@ -45,6 +45,17 @@
     <a href="#isi" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-medium">
         Langsung ke isi halaman
     </a>
+
+    @isset($maintenancePreview)
+        {{-- Hanya tampil untuk staf yang membuka lewat tombol "Pratinjau web" saat mode perawatan menyala. --}}
+        <div class="sticky top-0 z-50 bg-orange-600 text-white shadow">
+            <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm sm:px-6">
+                <p class="flex-1"><span class="font-bold">Mode pratinjau.</span> Website sedang dalam perawatan; pengunjung melihat halaman pemberitahuan. Tampilan ini hanya terlihat oleh Anda.</p>
+                <a href="{{ url('/admin') }}" class="font-semibold underline underline-offset-2">Kembali ke panel</a>
+                <a href="{{ route('pratinjau.keluar') }}" class="font-semibold underline underline-offset-2">Keluar pratinjau</a>
+            </div>
+        </div>
+    @endisset
 
     @if ($important && ! request()->routeIs('pengumuman.index'))
         <div class="bg-stabilo text-tinta">

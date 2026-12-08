@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Audit\AuditEventSubscriber;
 use App\Audit\AuditLogger;
+use App\Filament\Auth\HomeLogoutResponse;
 use App\Models\SchoolProfile;
+use Filament\Auth\Http\Responses\Contracts\LogoutResponse as LogoutResponseContract;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -19,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->bind(LogoutResponseContract::class, HomeLogoutResponse::class);
     }
 
     public function boot(): void

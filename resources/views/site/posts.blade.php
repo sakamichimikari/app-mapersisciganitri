@@ -1,5 +1,5 @@
 <x-site.layout :title="$category ? 'Berita: '.$category->name : 'Berita'">
-    <x-site.page-heading :title="$category ? $category->name : 'Berita Sekolah'" intro="Informasi kegiatan dan prestasi warga sekolah.">
+    <x-site.page-heading :title="$category ? $category->name : 'Berita Madrasah'" intro="Informasi kegiatan dan prestasi warga madrasah.">
         <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             @if ($categories->isNotEmpty())
                 <nav aria-label="Kategori berita" class="-mx-1 flex flex-wrap gap-1">

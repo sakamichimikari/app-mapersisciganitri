@@ -62,12 +62,12 @@ class HardeningWave2Test extends TestCase
 
         $this->seed(RoleSeeder::class);
         foreach ([Roles::WALI_KELAS => 'wali.kelas', Roles::GURU_MAPEL => 'guru.mapel', Roles::ORTU => 'ortu'] as $role => $local) {
-            User::factory()->create(['email' => "{$local}@sdn110.test"])->assignRole($role);
+            User::factory()->create(['email' => "{$local}@mapersis.test"])->assignRole($role);
         }
         $this->seed(DemoAcademicSeeder::class);
 
-        $this->parent = User::where('email', 'ortu@sdn110.test')->first();
-        $this->homeroom = User::where('email', 'wali.kelas@sdn110.test')->first();
+        $this->parent = User::where('email', 'ortu@mapersis.test')->first();
+        $this->homeroom = User::where('email', 'wali.kelas@mapersis.test')->first();
         $this->admin = User::factory()->create();
         $this->admin->assignRole(Roles::SUPER_ADMIN);
         $this->admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
@@ -114,7 +114,7 @@ class HardeningWave2Test extends TestCase
     {
         $this->homeroom->suspend();
 
-        $this->actingAs($this->homeroom->fresh())->get('/admin')->assertForbidden();
+        $this->actingAs($this->homeroom->fresh())->get('/admin')->assertRedirect(route('home'));
     }
 
     public function test_suspending_revokes_trusted_devices_and_rotates_remember_token(): void
@@ -300,7 +300,7 @@ class HardeningWave2Test extends TestCase
         config(['session.driver' => 'database']);
         $this->seed(SchoolProfileSeeder::class);
 
-        foreach (['/', '/profil', '/berita', '/agenda', '/spmb', '/sitemap.xml'] as $url) {
+        foreach (['/', '/profil', '/berita', '/agenda', '/sitemap.xml'] as $url) {
             $response = $this->get($url)->assertOk();
             $this->assertSame([], $response->headers->getCookies(), "{$url} tidak boleh mengirim Set-Cookie.");
         }
@@ -367,7 +367,7 @@ class HardeningWave2Test extends TestCase
         $guardian = Guardian::first();
         $assignment = TeachingAssignment::first();
 
-        foreach ([$this->homeroom, User::where('email', 'guru.mapel@sdn110.test')->first()] as $teacher) {
+        foreach ([$this->homeroom, User::where('email', 'guru.mapel@mapersis.test')->first()] as $teacher) {
             $this->assertTrue($teacher->can('viewAny', TeachingAssignment::class), 'Guru boleh melihat penugasan kelas yang bisa dilihatnya.');
             $this->assertFalse($teacher->can('create', TeachingAssignment::class));
             $this->assertFalse($teacher->can('delete', $assignment));

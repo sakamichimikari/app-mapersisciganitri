@@ -1,5 +1,5 @@
 <x-site.layout title="Unduhan" :description="'Dokumen dan formulir '.$school->name.' yang dapat diunduh.'">
-    <x-site.page-heading title="Unduhan Dokumen" intro="Dokumen, formulir, dan informasi resmi sekolah yang dapat diunduh." />
+    <x-site.page-heading title="Unduhan Dokumen" intro="Dokumen, formulir, dan informasi resmi madrasah yang dapat diunduh." />
 
     <div class="mx-auto max-w-4xl space-y-12 px-4 py-12 sm:px-6">
         @forelse (\App\Models\Document::CATEGORIES as $key => $label)

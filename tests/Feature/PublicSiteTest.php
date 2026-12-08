@@ -36,8 +36,8 @@ class PublicSiteTest extends TestCase
         $post = Post::published()->first();
         $event = Event::first();
 
-        foreach (['/', '/profil', '/guru-dan-staf', '/berita', '/berita?cari=pidato', '/agenda', '/pengumuman', '/spmb', '/kontak', '/halaman/sarana-prasarana', "/berita/{$post->slug}", "/agenda/{$event->slug}", '/berita/kategori/prestasi'] as $url) {
-            $this->get($url)->assertOk()->assertSee('SDN 110 Pasirkaliki', false);
+        foreach (['/', '/profil', '/guru-dan-staf', '/berita', '/berita?cari=pidato', '/agenda', '/pengumuman', '/kontak', '/halaman/sarana-prasarana', "/berita/{$post->slug}", "/agenda/{$event->slug}", '/berita/kategori/prestasi'] as $url) {
+            $this->get($url)->assertOk()->assertSee('MA Persis Ciganitri', false);
         }
     }
 
@@ -45,22 +45,20 @@ class PublicSiteTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('SDN 110 PASIRKALIKI KOMARABUDI', false);
+            ->assertSee('MA PERSIS CIGANITRI', false);
     }
 
     public function test_home_shows_school_data_and_important_announcement(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Jl. Gunung Batu No. 30A')
-            ->assertSee('(022) 6613553')
-            ->assertSee('Sekolah libur pada Hari Guru Nasional')
-            ->assertSee('Informasi SPMB 2027/2028')
-            ->assertSee('Pendidik dan Tenaga Kependidikan')
+            ->assertSee('Pesantren Persatuan Islam 84 Ciganitri')
+            ->assertDontSee('Kegiatan belajar diliburkan pada Hari Guru Nasional')
+            ->assertSee('Info SPMB 2027/2028')
             ->assertSee('Berita Terbaru')
-            ->assertSee('Sambutan Kepala Sekolah')
+            ->assertSee('Sambutan Kepala Madrasah')
             ->assertSee('Cerita dalam Foto')
-            ->assertSee('Dokumentasi kegiatan sekolah akan ditampilkan di sini');
+            ->assertSee('Dokumentasi kegiatan madrasah akan ditampilkan di sini');
     }
 
     public function test_home_highlights_published_school_content_only(): void
@@ -76,40 +74,42 @@ class PublicSiteTest extends TestCase
             ->assertSee('Cerita dalam Foto')
             ->assertSee('Galeri Kegiatan Terbaru')
             ->assertDontSee('Galeri yang Belum Terbit')
-            ->assertDontSee('Dokumentasi kegiatan sekolah akan ditampilkan di sini')
-            ->assertSee('Lokasi dan Layanan Sekolah');
+            ->assertDontSee('Dokumentasi kegiatan madrasah akan ditampilkan di sini')
+            ->assertSee('Lokasi dan Layanan Madrasah');
     }
 
-    public function test_home_shows_active_admin_slides_before_the_school_intro(): void
+    public function test_home_shows_active_admin_slides_beside_the_school_intro(): void
     {
         Slide::create(['image' => 'beranda/foto-sekolah.jpg', 'title' => 'Foto Kegiatan Sekolah', 'is_active' => true]);
         Slide::create(['image' => 'beranda/foto-lama.jpg', 'title' => 'Foto Tidak Aktif', 'is_active' => false]);
 
         $this->get('/')
             ->assertOk()
-            ->assertSeeInOrder(['Foto Kegiatan Sekolah', 'Sekolah Dasar Negeri di Kota Bandung'])
+            ->assertSeeInOrder(['Madrasah Aliyah di Kabupaten Bandung', 'Foto Kegiatan Sekolah'])
             ->assertDontSee('Foto Tidak Aktif');
     }
 
-    public function test_home_explains_when_spmb_is_not_active(): void
+    public function test_info_psb_button_links_to_the_psb_website(): void
+    {
+        config(['services.psb.url' => 'https://psb.contoh.test']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Info SPMB')
+            ->assertSee('href="https://psb.contoh.test"', false);
+
+        $this->get('/spmb')->assertRedirect('https://psb.contoh.test');
+    }
+
+    public function test_info_psb_button_stays_without_active_spmb_info(): void
     {
         SpmbInfo::query()->delete();
         AcademicYear::create(['name' => '2026/2027', 'is_active' => true]);
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('SPMB Tahun Ajaran 2027/2028 belum dibuka.')
-            ->assertDontSee('Informasi SPMB 2027/2028');
-    }
-
-    public function test_home_uses_generic_spmb_message_without_an_active_academic_year(): void
-    {
-        SpmbInfo::query()->delete();
-
-        $this->get('/')
-            ->assertOk()
-            ->assertSee('Informasi SPMB tahun ajaran berikutnya belum dibuka.')
-            ->assertDontSee('SPMB Tahun Ajaran');
+            ->assertSee('Info SPMB')
+            ->assertDontSee('Info SPMB 2027/2028');
     }
 
     public function test_draft_and_scheduled_posts_are_hidden(): void
@@ -184,7 +184,7 @@ class PublicSiteTest extends TestCase
             ->set('name', 'Ibu Sari')
             ->set('contact', 'sari@contoh.test')
             ->set('subject', 'Pindah sekolah')
-            ->set('message', 'Bagaimana prosedur pindah sekolah ke SDN 110?')
+            ->set('message', 'Bagaimana prosedur pindah sekolah ke MA Persis Ciganitri?')
             ->call('send')
             ->assertHasNoErrors()
             ->assertSet('sent', true);

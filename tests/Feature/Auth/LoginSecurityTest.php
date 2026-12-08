@@ -36,7 +36,7 @@ class LoginSecurityTest extends TestCase
 
     private function teacher(): User
     {
-        $user = User::factory()->create(['email' => 'guru@sdn110.test', 'password' => 'rahasia-benar']);
+        $user = User::factory()->create(['email' => 'guru@mapersis.test', 'password' => 'rahasia-benar']);
         $user->assignRole(Roles::WALI_KELAS);
 
         return $user;
@@ -58,7 +58,7 @@ class LoginSecurityTest extends TestCase
     {
         $user = $this->teacher();
 
-        $this->attemptLogin('guru@sdn110.test', 'rahasia-benar')->assertHasNoErrors();
+        $this->attemptLogin('guru@mapersis.test', 'rahasia-benar')->assertHasNoErrors();
 
         Notification::assertSentTo($user, EmailOtpCode::class);
         $this->assertGuest();
@@ -69,7 +69,7 @@ class LoginSecurityTest extends TestCase
         $user = $this->teacher();
 
         for ($i = 0; $i < LoginLockout::MAX_FAILURES; $i++) {
-            $this->attemptLogin('guru@sdn110.test', 'salah')->assertHasErrors('data.email');
+            $this->attemptLogin('guru@mapersis.test', 'salah')->assertHasErrors('data.email');
             RateLimiter::clear('school:auth:failures:ip:'.hash('sha256', '127.0.0.1'));
         }
 
@@ -77,13 +77,13 @@ class LoginSecurityTest extends TestCase
         Notification::assertSentTo($user, AccountLocked::class);
 
         // Saat terkunci, password benar pun tidak memicu OTP.
-        $this->attemptLogin('guru@sdn110.test', 'rahasia-benar')->assertNotified('Terlalu banyak percobaan masuk');
+        $this->attemptLogin('guru@mapersis.test', 'rahasia-benar')->assertNotified('Terlalu banyak percobaan masuk');
         Notification::assertNotSentTo($user, EmailOtpCode::class);
 
         $this->travel(LoginLockout::LOCK_MINUTES + 1)->minutes();
         RateLimiter::clear('school:auth:failures:ip:'.hash('sha256', '127.0.0.1'));
 
-        $this->attemptLogin('guru@sdn110.test', 'rahasia-benar')->assertHasNoErrors();
+        $this->attemptLogin('guru@mapersis.test', 'rahasia-benar')->assertHasNoErrors();
         Notification::assertSentTo($user, EmailOtpCode::class);
     }
 
@@ -92,10 +92,10 @@ class LoginSecurityTest extends TestCase
         $user = $this->teacher();
 
         for ($i = 0; $i < LoginLockout::MAX_FAILURES; $i++) {
-            $this->attemptLogin("tidak-ada-{$i}@sdn110.test", 'salah');
+            $this->attemptLogin("tidak-ada-{$i}@mapersis.test", 'salah');
         }
 
-        $this->attemptLogin('guru@sdn110.test', 'rahasia-benar')->assertNotified('Terlalu banyak percobaan masuk');
+        $this->attemptLogin('guru@mapersis.test', 'rahasia-benar')->assertNotified('Terlalu banyak percobaan masuk');
         Notification::assertNotSentTo($user, EmailOtpCode::class);
         $this->assertNull($user->fresh()->locked_until, 'Akun pemilik sah tidak ikut terkunci.');
     }

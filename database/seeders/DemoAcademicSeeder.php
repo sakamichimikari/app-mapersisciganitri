@@ -17,8 +17,8 @@ use Illuminate\Database\Seeder;
  * docs 08 §4.1). Hanya dijalankan di local/testing (lihat DatabaseSeeder).
  *
  * - Tahun ajaran 2026/2027 (semester ganjil aktif), mapel SD, kelas 1A–6A.
- * - wali.kelas@sdn110.test = wali kelas 4A; guru.mapel@sdn110.test = guru PJOK kelas 4A–6A.
- * - ortu@sdn110.test = wali dari satu siswa kelas 4A.
+ * - wali.kelas@mapersis.test = wali kelas 4A; guru.mapel@mapersis.test = guru PJOK kelas 4A–6A.
+ * - ortu@mapersis.test = wali dari satu siswa kelas 4A.
  */
 class DemoAcademicSeeder extends Seeder
 {
@@ -49,9 +49,9 @@ class DemoAcademicSeeder extends Seeder
             ['Bahasa Sunda', 'B. Sunda'],
         ])->map(fn ($s, $i) => Subject::create(['name' => $s[0], 'short_name' => $s[1], 'sort' => $i]));
 
-        $homeroom = User::where('email', 'wali.kelas@sdn110.test')->first();
-        $pjokTeacher = User::where('email', 'guru.mapel@sdn110.test')->first();
-        $parentUser = User::where('email', 'ortu@sdn110.test')->first();
+        $homeroom = User::where('email', 'wali.kelas@mapersis.test')->first();
+        $pjokTeacher = User::where('email', 'guru.mapel@mapersis.test')->first();
+        $parentUser = User::where('email', 'ortu@mapersis.test')->first();
         $pjok = $subjects->firstWhere('short_name', 'PJOK');
 
         foreach (range(1, 6) as $grade) {

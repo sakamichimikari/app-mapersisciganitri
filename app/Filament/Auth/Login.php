@@ -6,12 +6,14 @@ use App\Auth\LoginLockout;
 use App\Auth\Mfa\TrustedDeviceAwareChallenge;
 use App\Auth\TrustedDevices;
 use App\Models\User;
+use Filament\Actions\Action;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\MultiFactor\MultiFactorChallenge;
 use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Hidden;
+use Filament\Models\Contracts\FilamentUser;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
@@ -28,6 +30,20 @@ use Illuminate\Validation\ValidationException;
  */
 class Login extends BaseLogin
 {
+    #[Unexposed]
+    public function mount(): void
+    {
+        $user = Filament::auth()->user();
+
+        if ($user instanceof FilamentUser && ! $user->canAccessPanel(Filament::getCurrentOrDefaultPanel())) {
+            redirect()->route('home');
+
+            return;
+        }
+
+        parent::mount();
+    }
+
     public function getTitle(): string|Htmlable
     {
         return $this->getAudienceLabel();
@@ -104,6 +120,28 @@ class Login extends BaseLogin
         return Hidden::make('remember')->default(false)->dehydrated(false);
     }
 
+    /**
+     * @return array<Action|\Filament\Actions\ActionGroup>
+     */
+    protected function getFormActions(): array
+    {
+        return [
+            ...parent::getFormActions(),
+            $this->getHomeAction(),
+        ];
+    }
+
+    /**
+     * @return array<Action|\Filament\Actions\ActionGroup>
+     */
+    protected function getMultiFactorChallengeFormActions(): array
+    {
+        return [
+            ...parent::getMultiFactorChallengeFormActions(),
+            $this->getHomeAction(),
+        ];
+    }
+
     protected function getMultiFactorChallenge(): MultiFactorChallenge
     {
         return TrustedDeviceAwareChallenge::make();
@@ -143,6 +181,14 @@ class Login extends BaseLogin
         return Filament::getCurrentPanel()?->getId() === 'ortu'
             ? 'Orang Tua'
             : 'Admin, Guru/Staff';
+    }
+
+    private function getHomeAction(): Action
+    {
+        return Action::make('home')
+            ->label('Kembali ke beranda')
+            ->url(route('home'))
+            ->color('gray');
     }
 
     private function notifyLocked(int $minutes): void

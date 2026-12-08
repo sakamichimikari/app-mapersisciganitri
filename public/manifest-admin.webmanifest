@@ -1,17 +1,30 @@
 {
-  "name": "SDN 110 Guru & Staf",
-  "short_name": "SDN 110 Guru",
-  "description": "Aplikasi SDN 110 Pasirkaliki Komarabudi",
-  "lang": "id",
-  "start_url": "/admin",
-  "scope": "/admin",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#b3261e",
-  "icons": [
-    { "src": "/icons/app-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/app-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icons/app-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
+    "name": "MA Persis Guru & Staf",
+    "short_name": "MA Persis Guru",
+    "description": "Aplikasi MA Persis Ciganitri",
+    "lang": "id",
+    "start_url": "/admin",
+    "scope": "/admin",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#ffffff",
+    "theme_color": "#13261d",
+    "icons": [
+        {
+            "src": "/icons/app-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "/icons/app-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "/icons/app-512-maskable.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
 }

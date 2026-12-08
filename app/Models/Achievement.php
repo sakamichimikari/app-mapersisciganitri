@@ -14,9 +14,9 @@ class Achievement extends Model
     use Auditable, DeletesPublicFiles, HasSlug;
 
     public const LEVELS = [
-        'sekolah' => 'Tingkat Sekolah',
+        'sekolah' => 'Tingkat Madrasah',
         'kecamatan' => 'Tingkat Kecamatan',
-        'kota' => 'Tingkat Kota',
+        'kota' => 'Tingkat Kota/Kabupaten',
         'provinsi' => 'Tingkat Provinsi',
         'nasional' => 'Tingkat Nasional',
         'internasional' => 'Tingkat Internasional',

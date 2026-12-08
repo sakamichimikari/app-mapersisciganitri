@@ -88,7 +88,7 @@ class UserResource extends Resource
                         ->options(fn () => self::assignableRoles())
                         ->required()
                         ->columnSpanFull()
-                        ->helperText('Guru wali kelas dan guru mapel hanya melihat kelas yang diwalikan/diajar (diatur di menu Kelas).'),
+                        ->helperText('Akun orang tua/wali dibuat melalui Akademik > Undangan orang tua setelah data wali dan emailnya dicatat pada Siswa. Cara ini menautkan akun ke anak yang benar. Guru wali kelas dan guru mapel hanya melihat kelas yang diwalikan/diajar (diatur di menu Kelas).'),
                     TextInput::make('password')->label('Password awal')
                         ->password()->revealable()
                         ->required()

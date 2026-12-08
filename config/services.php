@@ -27,6 +27,11 @@ return [
         'folder_id' => env('GOOGLE_DRIVE_FOLDER_ID'),
     ],
 
+    // Web SPMB madrasah (aplikasi terpisah). Tombol "Info SPMB" & /spmb mengarah ke sini.
+    'psb' => [
+        'url' => env('PSB_URL', 'http://localhost:8000'),
+    ],
+
     'turnstile' => [
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret' => env('TURNSTILE_SECRET_KEY'),

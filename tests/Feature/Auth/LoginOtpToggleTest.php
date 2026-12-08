@@ -42,7 +42,7 @@ class LoginOtpToggleTest extends TestCase
         Filament::setCurrentPanel('admin');
     }
 
-    private function user(string $role, string $email = 'guru@sdn110.test'): User
+    private function user(string $role, string $email = 'guru@mapersis.test'): User
     {
         $user = User::factory()->create(['email' => $email, 'password' => 'rahasia-benar']);
         $user->assignRole($role);
@@ -63,7 +63,7 @@ class LoginOtpToggleTest extends TestCase
         $this->assertFalse(app(LoginOtp::class)->enabled());
         $user = $this->user(Roles::WALI_KELAS);
 
-        $this->login('guru@sdn110.test')->assertHasNoErrors();
+        $this->login('guru@mapersis.test')->assertHasNoErrors();
 
         $this->assertAuthenticatedAs($user);
         Notification::assertNotSentTo($user, EmailOtpCode::class);
@@ -71,9 +71,9 @@ class LoginOtpToggleTest extends TestCase
 
     public function test_switch_off_applies_to_super_admin_too(): void
     {
-        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@sdn110.test');
+        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@mapersis.test');
 
-        $this->login('admin@sdn110.test');
+        $this->login('admin@mapersis.test');
 
         $this->assertAuthenticatedAs($admin);
         Notification::assertNotSentTo($admin, EmailOtpCode::class);
@@ -83,7 +83,7 @@ class LoginOtpToggleTest extends TestCase
     {
         app(LoginOtp::class)->set(true, null, 'cli');
 
-        foreach ([[Roles::WALI_KELAS, 'guru@sdn110.test'], [Roles::SUPER_ADMIN, 'admin@sdn110.test']] as [$role, $email]) {
+        foreach ([[Roles::WALI_KELAS, 'guru@mapersis.test'], [Roles::SUPER_ADMIN, 'admin@mapersis.test']] as [$role, $email]) {
             $user = $this->user($role, $email);
 
             $this->login($email)->assertHasNoErrors();
@@ -96,34 +96,34 @@ class LoginOtpToggleTest extends TestCase
     public function test_switch_also_governs_the_parent_panel(): void
     {
         Filament::setCurrentPanel('ortu');
-        $parent = $this->user(Roles::ORTU, 'ortu@sdn110.test');
+        $parent = $this->user(Roles::ORTU, 'ortu@mapersis.test');
 
-        $this->login('ortu@sdn110.test');
+        $this->login('ortu@mapersis.test');
         $this->assertAuthenticatedAs($parent);
 
         auth()->logout();
         app(LoginOtp::class)->set(true, null, 'cli');
 
-        $this->login('ortu@sdn110.test');
+        $this->login('ortu@mapersis.test');
         $this->assertGuest();
         Notification::assertSentTo($parent, EmailOtpCode::class);
     }
 
     public function test_only_super_admin_can_open_the_settings_page(): void
     {
-        $this->actingAs($this->user(Roles::SUPER_ADMIN, 'admin@sdn110.test'))
+        $this->actingAs($this->user(Roles::SUPER_ADMIN, 'admin@mapersis.test'))
             ->get('/admin/pengaturan-keamanan')->assertOk();
 
         foreach ([Roles::KEPALA_SEKOLAH, Roles::ADMIN_KONTEN, Roles::WALI_KELAS] as $i => $role) {
             $this->flushSession();
-            $this->actingAs($this->user($role, "staf{$i}@sdn110.test"))
+            $this->actingAs($this->user($role, "staf{$i}@mapersis.test"))
                 ->get('/admin/pengaturan-keamanan')->assertForbidden();
         }
     }
 
     public function test_turning_on_requires_identity_confirmation(): void
     {
-        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@sdn110.test');
+        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@mapersis.test');
 
         Livewire::actingAs($admin)->test(SecuritySettings::class)
             ->callAction('enableOtp');
@@ -134,7 +134,7 @@ class LoginOtpToggleTest extends TestCase
     public function test_turning_off_requires_identity_confirmation(): void
     {
         app(LoginOtp::class)->set(true, null, 'cli');
-        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@sdn110.test');
+        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@mapersis.test');
 
         Livewire::actingAs($admin)->test(SecuritySettings::class)
             ->callAction('disableOtp');
@@ -144,7 +144,7 @@ class LoginOtpToggleTest extends TestCase
 
     public function test_the_method_that_flips_the_switch_is_not_callable_from_the_browser(): void
     {
-        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@sdn110.test');
+        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@mapersis.test');
 
         $this->expectException(MethodNotFoundException::class);
 
@@ -153,7 +153,7 @@ class LoginOtpToggleTest extends TestCase
 
     public function test_non_super_admin_cannot_mount_the_actions_even_with_sudo(): void
     {
-        $head = $this->user(Roles::KEPALA_SEKOLAH, 'kepsek@sdn110.test');
+        $head = $this->user(Roles::KEPALA_SEKOLAH, 'kepsek@mapersis.test');
         $this->actingAs($head);
         app(SudoMode::class)->confirm($head);
 
@@ -164,8 +164,8 @@ class LoginOtpToggleTest extends TestCase
 
     public function test_super_admin_after_confirmation_can_turn_it_on_and_everyone_is_told(): void
     {
-        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@sdn110.test');
-        $other = $this->user(Roles::SUPER_ADMIN, 'admin2@sdn110.test');
+        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@mapersis.test');
+        $other = $this->user(Roles::SUPER_ADMIN, 'admin2@mapersis.test');
         $this->actingAs($admin);
         app(SudoMode::class)->confirm($admin);
 
@@ -180,7 +180,7 @@ class LoginOtpToggleTest extends TestCase
 
     public function test_confirming_turn_on_never_turns_it_off_when_someone_else_already_did(): void
     {
-        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@sdn110.test');
+        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@mapersis.test');
         $this->actingAs($admin);
         app(SudoMode::class)->confirm($admin);
 
@@ -236,7 +236,7 @@ class LoginOtpToggleTest extends TestCase
         $user = $this->user(Roles::WALI_KELAS);
         $user->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
-        $this->login('guru@sdn110.test')->assertHasNoErrors();
+        $this->login('guru@mapersis.test')->assertHasNoErrors();
 
         $this->assertGuest();
     }
@@ -254,7 +254,7 @@ class LoginOtpToggleTest extends TestCase
 
     public function test_sudo_confirmation_asks_only_the_password_while_off(): void
     {
-        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@sdn110.test');
+        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@mapersis.test');
 
         Livewire::actingAs($admin)->test(ConfirmIdentity::class)
             ->set('data.password', 'salah')
@@ -274,7 +274,7 @@ class LoginOtpToggleTest extends TestCase
     public function test_sudo_confirmation_needs_the_email_code_while_on(): void
     {
         app(LoginOtp::class)->set(true, null, 'cli');
-        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@sdn110.test');
+        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@mapersis.test');
 
         Livewire::actingAs($admin)->test(ConfirmIdentity::class)
             ->set('data.password', 'rahasia-benar')
@@ -297,7 +297,7 @@ class LoginOtpToggleTest extends TestCase
 
     public function test_dashboard_warns_super_admin_only(): void
     {
-        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@sdn110.test');
+        $admin = $this->user(Roles::SUPER_ADMIN, 'admin@mapersis.test');
         $teacher = $this->user(Roles::WALI_KELAS);
 
         Livewire::actingAs($admin)->test(Dashboard::class)->assertSee('Kode verifikasi (OTP) login sedang mati');
