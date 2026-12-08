@@ -35,7 +35,7 @@ class TeachingAssignmentsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($q) => $q->with(['subject', 'teacher']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['subject', 'teacher']))
             ->columns([
                 TextColumn::make('subject.name')->label('Mata pelajaran'),
                 TextColumn::make('teacher.name')->label('Guru'),

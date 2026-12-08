@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Auth\SudoMode;
+use App\Filament\Resources\Classrooms\Pages\EditClassroom;
+use App\Filament\Resources\Classrooms\RelationManagers\TeachingAssignmentsRelationManager;
 use App\Filament\Resources\Students\Pages\CreateStudent;
 use App\Filament\Resources\Students\Pages\ViewStudent;
 use App\Models\AuditLog;
@@ -178,5 +180,18 @@ class AcademicTest extends TestCase
         $child = Student::visibleToGuardian($this->parent)->first();
 
         $this->actingAs($this->parent)->get("/admin/siswa/{$child->ulid}")->assertRedirect(route('home'));
+    }
+
+    public function test_classroom_teaching_assignments_tab_renders_its_teachers(): void
+    {
+        $classroom = Classroom::where('name', '4A')->first();
+        $assignments = $classroom->teachingAssignments()->get();
+        $this->assertNotEmpty($assignments);
+
+        Livewire::actingAs($this->superAdmin)
+            ->test(TeachingAssignmentsRelationManager::class, ['ownerRecord' => $classroom, 'pageClass' => EditClassroom::class])
+            ->assertOk()
+            ->assertCanSeeTableRecords($assignments)
+            ->assertSee($this->pjokTeacher->name);
     }
 }
