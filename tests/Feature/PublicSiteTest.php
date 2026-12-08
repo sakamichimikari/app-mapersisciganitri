@@ -8,6 +8,7 @@ use App\Models\Album;
 use App\Models\AuditLog;
 use App\Models\ContactMessage;
 use App\Models\Event;
+use App\Models\Extracurricular;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\SchoolProfile;
@@ -61,6 +62,19 @@ class PublicSiteTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('Peserta Didik')
             ->assertSee('Kemenag &amp; Kepesantrenan (PP Persis)', false);
+    }
+
+    public function test_home_shows_education_programs_and_only_published_extracurriculars(): void
+    {
+        Extracurricular::create(['name' => 'Panahan', 'is_published' => true]);
+        Extracurricular::create(['name' => 'Ekskul Draf Tersembunyi', 'is_published' => false]);
+
+        $this->get('/')->assertOk()
+            ->assertSeeInOrder(['Mengapa', 'Program Pendidikan', 'Kegiatan dan Prestasi'])
+            ->assertSee("Tahfidz Al-Qur'an")
+            ->assertSee('Dakwah & Kepemimpinan')
+            ->assertSee('Panahan')
+            ->assertDontSee('Ekskul Draf Tersembunyi');
     }
 
     public function test_home_shows_school_data_and_important_announcement(): void

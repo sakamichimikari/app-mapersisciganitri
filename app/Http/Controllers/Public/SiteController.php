@@ -59,6 +59,7 @@ class SiteController extends Controller implements HasMiddleware
             'posts' => Post::published()->with('category')->latest('published_at')->limit(4)->get(),
             'achievements' => Achievement::published()->latest('achieved_on')->limit(3)->get(),
             'activities' => Extracurricular::published()->limit(3)->get(),
+            'extracurriculars' => Extracurricular::published()->get(['name']),
             'albums' => Album::published()->latest('taken_on')->latest()->limit(3)->get(),
             'spmb' => SpmbInfo::active(),
             'upcomingSpmbYear' => AcademicYear::active()?->nextName(),

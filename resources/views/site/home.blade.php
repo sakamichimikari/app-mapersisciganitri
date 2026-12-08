@@ -12,6 +12,12 @@
         : ['Jenjang' => 'Madrasah Aliyah', 'Status' => $school->status ?: 'Swasta'];
     $ijazah = 'Kemenag & Kepesantrenan (PP Persis)';
     $angkaArab = ['١', '٢', '٣', '٤'];
+    $program = [
+        ["Tahfidz Al-Qur'an", "Target hafalan terukur dengan setoran harian dan muraja'ah bersama muhaffizh.", 'M12 6.5C10.3 5 7.8 4.5 4 4.5v13c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-13c-3.8 0-6.3.5-8 2Zm0 0v13'],
+        ['Kepesantrenan', 'Pembinaan akhlak, ibadah, dan kajian kitab dalam lingkungan pesantren Persatuan Islam.', 'M4 21V11l8-6 8 6v10M9 21v-5a3 3 0 0 1 6 0v5M12 2v3'],
+        ['Bahasa Arab & Inggris', 'Pembiasaan percakapan harian dan pembekalan untuk studi lanjut.', 'M4 5h8M8 3v2m2 0c-.8 3.5-3 6.5-6 8m2.5-4c1 1.8 2.6 3.3 4.5 4M13 21l4-9 4 9m-6.8-3h5.6'],
+        ['Dakwah & Kepemimpinan', 'Latihan khitobah, organisasi santri, dan pengabdian masyarakat.', 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-7 8a7 7 0 0 0 14 0M12 18v3'],
+    ];
     $pilar = [
         ['Beradab', 'Membiasakan akhlak mulia, adab kepada guru, orang tua, dan sesama dalam kehidupan pesantren.', 'M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10Z'],
         ['Berpikir Kritis', 'Pembelajaran yang melatih bernalar, bertanya, dan memecahkan masalah dengan landasan ilmu.', 'M9.5 18h5M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3Z'],
@@ -182,6 +188,49 @@
                     </article>
                 @endforeach
             </div>
+        </div>
+    </section>
+
+    {{-- ================= PROGRAM PENDIDIKAN ================= --}}
+    <section class="bg-white">
+        <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+            <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+                <div class="lg:col-span-7">
+                    <x-site.ornamen jenis="pembatas" />
+                    <p class="site-eyebrow mt-2">Program Pendidikan</p>
+                    <h2 class="mt-1 font-klasik text-4xl !font-bold">Ilmu, Adab, dan Al-Qur'an dalam Satu Lingkungan Pesantren</h2>
+                </div>
+                <p class="leading-relaxed text-tinta-pudar lg:col-span-5">
+                    {{ $namaPendek }} memadukan kurikulum Madrasah Aliyah Kemenag dengan pendidikan kepesantrenan
+                    Persatuan Islam (Persis), dengan pembinaan Al-Qur'an, akhlak, dan dakwah.
+                </p>
+            </div>
+
+            <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach ($program as $i => [$judul, $isi, $ikon])
+                    <article class="bingkai-ganda rounded-2xl bg-krem-50 p-6">
+                        <div class="flex items-center justify-between">
+                            <span class="flex size-12 items-center justify-center rounded-xl bg-hijau-700 text-white" aria-hidden="true">
+                                <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $ikon }}"/></svg>
+                            </span>
+                            <span lang="ar" class="font-klasik text-3xl leading-none text-emas-500" aria-hidden="true">{{ $angkaArab[$i] }}</span>
+                        </div>
+                        <h3 class="mt-5 font-klasik text-xl !font-bold">{{ $judul }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-tinta-pudar">{{ $isi }}</p>
+                    </article>
+                @endforeach
+            </div>
+
+            @if ($extracurriculars->isNotEmpty())
+                <div class="mt-8 rounded-2xl bg-krem-50 p-6 ring-1 ring-emas-500/20">
+                    <h3 class="font-klasik text-xl !font-bold">Ekstrakurikuler</h3>
+                    <ul class="mt-4 flex flex-wrap gap-2">
+                        @foreach ($extracurriculars as $ekskul)
+                            <li class="rounded-full bg-white px-4 py-1.5 text-sm font-medium ring-1 ring-hijau-100">{{ $ekskul->name }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
         </div>
     </section>
 
