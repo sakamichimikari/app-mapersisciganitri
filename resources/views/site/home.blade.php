@@ -9,7 +9,8 @@
     ]);
     $ringkas = $angka
         ? collect($angka)->map(fn ($n) => number_format($n, 0, ',', '.'))->all()
-        : ['Jenjang' => 'Madrasah Aliyah', 'Status' => $school->status ?: 'Swasta', 'Program' => 'Asrama & Non-Asrama'];
+        : ['Jenjang' => 'Madrasah Aliyah', 'Status' => $school->status ?: 'Swasta'];
+    $ijazah = 'Kemenag & Kepesantrenan (PP Persis)';
     $angkaArab = ['١', '٢', '٣', '٤'];
     $pilar = [
         ['Beradab', 'Membiasakan akhlak mulia, adab kepada guru, orang tua, dan sesama dalam kehidupan pesantren.', 'M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10Z'],
@@ -64,6 +65,10 @@
                         </div>
                     @endforeach
                 </dl>
+                <div class="mt-4 border-t border-emas-500/30 pt-4 text-center lg:flex lg:items-baseline lg:justify-between lg:gap-3 lg:text-left">
+                    <p class="text-[0.65rem] font-bold uppercase tracking-wider text-emas-300 sm:text-xs">Ijazah</p>
+                    <p class="mt-0.5 font-klasik text-base font-bold leading-snug lg:text-right lg:text-lg">{{ $ijazah }}</p>
+                </div>
             </div>
         </div>
 

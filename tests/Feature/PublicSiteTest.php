@@ -10,6 +10,7 @@ use App\Models\ContactMessage;
 use App\Models\Event;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\SchoolProfile;
 use App\Models\Slide;
 use App\Models\SpmbInfo;
 use App\Models\Staff;
@@ -46,6 +47,20 @@ class PublicSiteTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('MA PERSIS CIGANITRI', false);
+    }
+
+    public function test_home_always_shows_both_diplomas_even_after_school_counts_are_filled(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('Ijazah')
+            ->assertSee('Kemenag &amp; Kepesantrenan (PP Persis)', false)
+            ->assertDontSee('Asrama &amp; Non-Asrama', false);
+
+        SchoolProfile::current()->update(['students_count' => 120, 'teachers_count' => 15, 'classes_count' => 6]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('Peserta Didik')
+            ->assertSee('Kemenag &amp; Kepesantrenan (PP Persis)', false);
     }
 
     public function test_home_shows_school_data_and_important_announcement(): void
